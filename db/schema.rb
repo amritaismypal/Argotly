@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_28_120000) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_29_124715) do
   create_table "friendships", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "friend_id", null: false
@@ -33,6 +33,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_28_120000) do
     t.datetime "release_date", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+  end
+
+  create_table "my_personal_dicts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "language", null: false
+    t.string "word", null: false
+    t.text "definition", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["user_id", "language", "word"], name: "index_my_personal_dicts_on_user_id_and_language_and_word", unique: true
+    t.index ["user_id", "language"], name: "index_my_personal_dicts_on_user_id_and_language"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -63,6 +74,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_28_120000) do
 
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
+  add_foreign_key "my_personal_dicts", "users"
   add_foreign_key "posts", "languages"
   add_foreign_key "posts", "users"
   add_foreign_key "user_languages", "languages"

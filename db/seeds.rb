@@ -5,13 +5,6 @@
 #
 #   cities = City.create([{ name: 'Chicago' }, { name: 'Copenhagen' }])
 #   Mayor.create(name: 'Emanuel', city: cities.first)
-require_relative '../app/models/user'
-require_relative '../app/models/friendship'
-require_relative '../app/models/language'
-require_relative '../app/models/user_language'
-require_relative '../app/models/post'
-require_relative '../app/models/movie'
-require_relative '../app/models/my_personal_dict'
 
 movies = [{ title: 'Aladdin', rating: 'G', release_date: '25-Nov-1992' },
           { title: 'The Terminator', rating: 'R', release_date: '26-Oct-1984' },
