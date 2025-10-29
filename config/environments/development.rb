@@ -28,9 +28,4 @@ Rottenpotatoes::Application.configure do
 
   # Expands the lines which load the assets
   config.assets.debug = true
-
-  # Allow GitHub Codespaces / Gitpod / Codio hosts
-  config.hosts << /.*\.github\.dev/
-  config.hosts << /.*\.app\.github\.dev/
-  config.hosts << /.*\.codio\.io/
 end
