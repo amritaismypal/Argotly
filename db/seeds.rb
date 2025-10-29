@@ -54,6 +54,7 @@ languages = languages.map { |l| Language.create!(l) }
 personal_dicts = [
   { user_id: users[0].id, language: languages[2].name, word: 'teuf', definition: 'party' },
   { user_id: users[0].id, language: languages[2].name, word: 'bouffer', definition: 'to eat' },
+  { user_id: users[0].id, language: languages[1].name },
   { user_id: users[1].id, language: languages[0].name, word: 'slay', definition: 'do something really well' },
   { user_id: users[2].id, language: languages[1].name, word: 'chismosa', definition: 'a woman who gossips' }
 ]

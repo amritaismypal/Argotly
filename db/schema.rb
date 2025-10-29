@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_29_124715) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_29_131402) do
   create_table "friendships", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "friend_id", null: false
@@ -38,8 +38,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_29_124715) do
   create_table "my_personal_dicts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "language", null: false
-    t.string "word", null: false
-    t.text "definition", null: false
+    t.string "word"
+    t.text "definition"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["user_id", "language", "word"], name: "index_my_personal_dicts_on_user_id_and_language_and_word", unique: true

@@ -1,10 +1,10 @@
-class MyPersonalDictTable < ActiveRecord::Migration[5.2]
+class CreateMyPersonalDictTable < ActiveRecord::Migration[5.2]
   def change
     create_table :my_personal_dicts do |t|
       t.integer :user_id, null: false
       t.string :language, null: false
-      t.string :word, null: false
-      t.text :definition, null: false
+      t.string :word
+      t.text :definition
       t.timestamps
     end
     add_foreign_key :my_personal_dicts, :users, column: :user_id
