@@ -12,6 +12,7 @@ Background: words in dictionary database
   | word        | definition     |
   | teuf        | party          |
   | bouffer     | to eat         |
+  And   I view my "French" personal dictionary
 
 # view all words
 Scenario: see all words in dictionary successfully
