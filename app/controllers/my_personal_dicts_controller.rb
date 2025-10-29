@@ -26,11 +26,11 @@ class MyPersonalDictsController < ApplicationController
   end
 
   def edit
-    @word = MyPersonalDict.find params[:id]
+    @word = MyPersonalDict.find(params[:id])
   end
 
   def update
-    @word = MyPersonalDict.find params[:id]
+    @word = MyPersonalDict.find(params[:id])
     if @word.update(dict_update_params)
       flash[:alert] = 'Word updated successfully'
       redirect_to user_language_path(user_id: @word.user_id, language: @word.language)

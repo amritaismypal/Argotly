@@ -1,15 +1,16 @@
 class MyPersonalDict < ActiveRecord::Base
 	belongs_to :user
 
+    # how to validate: https://guides.rubyonrails.org/active_record_validations.html
 	before_validation :standardize
 
-		validates :word, presence: { message: 'cannot be blank' }
-		validates :definition, presence: { message: 'cannot be blank' }
+	validates :word, presence: { message: 'cannot be blank' }
+	validates :definition, presence: { message: 'cannot be blank' }
 
-		validates :word, length: { maximum: 300, message: 'is too long' }
-		validates :definition, length: { maximum: 300, message: 'is too long' }
+	validates :word, length: { maximum: 300, message: 'is too long' }
+	validates :definition, length: { maximum: 300, message: 'is too long' }
 
-		validates :word, uniqueness: { scope: [:user_id, :language], case_sensitive: false, message: 'already exists in personal dictionary' }
+	validates :word, uniqueness: { scope: [:user_id, :language], case_sensitive: false, message: 'already exists in personal dictionary' }
 
 	def standardize
 		self.word = standardize_word(self.word)
