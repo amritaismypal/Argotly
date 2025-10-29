@@ -29,18 +29,19 @@ end
 
 Then(/^I should not see a row with "([^"]*)" and "([^"]*)"$/) do |word, definition|
   within("table") do
-    expect(page).not_to have_selector("tr", text: word)
-    expect(page).not_to have_selector("tr", text: definition)
+    # ensure there's no single table row that contains both the word and definition
+    xpath = ".//tr[contains(., \"#{word}\") and contains(., \"#{definition}\")]"
+    expect(page).not_to have_xpath(xpath)
   end
 end
 
 Then(/I should see all of the words/) do
   MyPersonalDict.all.each do |row|
-    step %(I should see "#{row.word}" and "#{row.definition}")
+    step %(I should see a row with "#{row.word}" and "#{row.definition}")
   end
 end
 
-When(/^I follow "([^"]*)" within "([^"]*)"$/) do |link, word|
+When(/^I follow the "([^"]*)" link in "([^"]*)"$/) do |link, word|
   within(:xpath, "//tr[contains(., '#{word}')]") do
     click_link(link)
   end

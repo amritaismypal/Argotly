@@ -53,7 +53,7 @@ Scenario: cannot add duplicate word in same language
 
 # edit word
 Scenario: edit a word and/or its definition
-  When  I follow "Edit" within "bouffer"
+  When  I follow the "Edit" link in "bouffer"
   And   I fill in "Definition" with "to eat - context involves pigging out"
   And   I press "Update"
   Then  I should see "Word updated successfully"
@@ -61,7 +61,7 @@ Scenario: edit a word and/or its definition
 
 # delete word
 Scenario: delete a word and its definition
-  When  I follow "Delete" within "bouffer"
+  When  I follow the "Delete" link in "bouffer"
   Then  I should see "Word deleted successfully"
   Then  I should not see a row with "bouffer" and "to eat"
 
