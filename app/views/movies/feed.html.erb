@@ -1,0 +1,35 @@
+<% content_for :title, "Posts" %>
+
+<div class="feed-toolbar mb-3">
+  <% ["Spanish","French", "Hindi","Portuguese"].each do |lang| %>
+    <span class="chip"><%= lang %></span>
+  <% end %>
+</div>
+
+<% @movies.each do |m| %>
+  <article class="post-card mb-3">
+    <header class="post-head d-flex align-items-center gap-2 mb-2">
+      <div class="avatar"></div>
+      <div class="meta d-flex flex-column">
+        <strong>USER NAME</strong>
+        <% if m.respond_to?(:release_date) && m.release_date.present? %>
+          <time class="date"><%= m.release_date %></time>
+        <% end %>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <p class="mb-2">
+        <%= m.title %>
+        <%# temporary filler — replace with your real post body when you have it %>
+        — Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      </p>
+    </div>
+
+    <nav class="post-actions">
+      <% 6.times do %>
+        <a href="#" class="translate me-3">Translate</a>
+      <% end %>
+    </nav>
+  </article>
+<% end %>
