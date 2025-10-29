@@ -8,6 +8,11 @@ class MoviesController < ApplicationController
   def index
     @movies = Movie.all
   end
+  #new for argotly (feed)
+  def feed
+    @movies = Movie.all.order(release_date: :desc)
+    render :feed
+  end
 
   def new
     # default: render 'new' template
@@ -43,4 +48,6 @@ class MoviesController < ApplicationController
   def movie_params
     params.require(:movie).permit(:title, :rating, :description, :release_date)
   end
+  
 end
+
