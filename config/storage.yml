@@ -1,4 +1,4 @@
 database:
   service: Disk
-
+  root: <%= Rails.root.join("storage") %>
 
