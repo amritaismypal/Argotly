@@ -59,4 +59,8 @@ Rottenpotatoes::Application.configure do
 
   # Send deprecation notices to registered listeners
   config.active_support.deprecation = :notify
+
+  # active storage
+  config.active_storage.service = :database
+
 end
