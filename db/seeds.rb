@@ -39,7 +39,6 @@ languages = [
 personal_dicts = [
   { user_id: users[0].id, language: 'French', word: 'teuf', definition: 'party' },
   { user_id: users[0].id, language: 'French', word: 'bouffer', definition: 'to eat' },
-  { user_id: users[0].id, language: 'Spanish' },
   { user_id: users[1].id, language: 'English', word: 'slay', definition: 'do something really well' },
   { user_id: users[2].id, language: 'Spanish', word: 'chismosa', definition: 'a woman who gossips' }
 ]
