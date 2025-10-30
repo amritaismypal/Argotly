@@ -9,3 +9,9 @@ Then(/I should see all the users/) do
     step %(I should see "#{user.name}")
   end
 end
+
+Then(/I should see "([^"]*)" before "([^"]*)"/) do |name1, name2|
+  name1_index = page.body.index(name1)
+  name2_index = page.body.index(name2)
+  expect(name1_index).to be < name2_index
+end

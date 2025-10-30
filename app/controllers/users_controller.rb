@@ -9,7 +9,7 @@ class UsersController < ApplicationController
 
   #new for argotly (feed)
   def feed
-    @movies = Movie.all.order(release_date: :desc)
-    render :feed
+    @users = User.all.order(created_at: :desc)
+    render :index
   end
 end

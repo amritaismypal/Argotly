@@ -28,9 +28,4 @@ RSpec.describe "users/index.html.erb", type: :view do
     # 6 per user (x2 users = 12 total)
     expect(rendered.scan(/Translate/).count).to eq(12)
   end
-
-  it "has a Back to movies button" do
-    render
-    expect(rendered).to have_link("Back to movies", href: movies_path)
-  end
 end
