@@ -10,6 +10,8 @@ gem 'sass-rails', '~> 5.0'
 # Use jquery as the JavaScript library
 gem 'jquery-rails'
 
+gem 'puma', '~> 6.3'
+
 
 # Use Unicorn as the app server
 # gem 'unicorn'
