@@ -372,7 +372,7 @@ DEPENDENCIES
   guard-rspec
   jquery-rails
   pg (~> 1.1)
-  puma (~> 6.3)
+  puma
   rails (= 8.0)
   rails-controller-testing
   rails_12factor
