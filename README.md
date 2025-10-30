@@ -30,3 +30,15 @@ rails server
 Click on the localhost link that appears and you will be taken to a static page that represents the feed.
 
 In the URL, append "users/1/languages/french" to see the personal dictionary page and test various functionalities and edge cases. Note: available languages are Spanish and English and there are 3 preloaded users.
+
+# Run rspec tests
+
+```
+bundle exec rspec
+```
+
+# Run user scenarios
+
+```
+bundle exec cucumber
+```
