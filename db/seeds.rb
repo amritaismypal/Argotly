@@ -15,16 +15,16 @@ users = [
 
 users = users.map { |u| User.create!(u) }
 
-# Friendships
-# Alice and Bob are friends, Bob and Charlie are friends
-friendships = [
-  { user: users[0], friend: users[1] },
-  { user: users[1], friend: users[0] }, # friendships are often bi-directional
-  { user: users[1], friend: users[2] },
-  { user: users[2], friend: users[1] }
-]
+# # Friendships
+# # Alice and Bob are friends, Bob and Charlie are friends
+# friendships = [
+#   { user: users[0], friend: users[1] },
+#   { user: users[1], friend: users[0] }, # friendships are often bi-directional
+#   { user: users[1], friend: users[2] },
+#   { user: users[2], friend: users[1] }
+# ]
 
-friendships.each { |f| Friendship.create!(user_id: f[:user].id, friend_id: f[:friend].id) }
+# friendships.each { |f| Friendship.create!(user_id: f[:user].id, friend_id: f[:friend].id) }
 
 # Languages
 languages = [
