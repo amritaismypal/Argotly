@@ -26,12 +26,12 @@ users = users.map { |u| User.create!(u) }
 
 # friendships.each { |f| Friendship.create!(user_id: f[:user].id, friend_id: f[:friend].id) }
 
-# # Languages
-# languages = [
-#   { name: 'English', code: 'EN' },
-#   { name: 'Spanish', code: 'ES' },
-#   { name: 'French', code: 'FR' }
-# ]
+# Languages
+languages = [
+  { name: 'English', code: 'EN' },
+  { name: 'Spanish', code: 'ES' },
+  { name: 'French', code: 'FR' }
+]
 
 # languages = languages.map { |l| Language.create!(l) }
 
