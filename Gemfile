@@ -50,3 +50,8 @@ group :test do
   gem 'simplecov', require: false
   gem "rails-controller-testing"
 end
+
+# Oauth spec
+gem "omniauth"
+gem "omniauth-rails_csrf_protection" # protects against CSRF attacks
+gem "omniauth-google-oauth2"         # or github, facebook, etc.

@@ -33,4 +33,8 @@ Rottenpotatoes::Application.configure do
   config.hosts << /.*\.github\.dev/
   config.hosts << /.*\.app\.github\.dev/
   config.hosts << /.*\.codio\.io/
+
+  # Tell OmniAuth to trust Codespaces HTTPS proxy
+  OmniAuth.config.full_host = ENV.fetch("CODESPACE_URL", "http://localhost:3000")
+
 end
