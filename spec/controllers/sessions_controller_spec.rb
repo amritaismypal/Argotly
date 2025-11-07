@@ -49,4 +49,27 @@ RSpec.describe SessionsController, type: :controller do
       expect(response).to redirect_to(root_path)
     end
   end
+
+  describe 'GET #destroy (logout)' do
+    it 'clears the session and redirects to root' do
+      user = User.create!(email: 'logout.user@example.com', name: 'Logout')
+      # simulate a logged in user
+      session[:user_id] = user.id
+
+      get :destroy
+
+      expect(session[:user_id]).to be_nil
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to match(/Signed out successfully/) 
+    end
+
+    it 'still redirects when no user is logged in' do
+      session.delete(:user_id)
+
+      get :destroy
+
+      expect(session[:user_id]).to be_nil
+      expect(response).to redirect_to(root_path)
+    end
+  end
 end
