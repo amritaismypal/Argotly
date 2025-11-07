@@ -19,6 +19,11 @@ class SessionsController < ApplicationController
     # Let's initialize the session
     session[:user_id] = user.id
 
+  # Store a few lightweight user details in the session for UI display
+  session[:user_name] = user.name
+  session[:user_email] = user.email
+  session[:user_image] = auth.dig('info', 'image')
+
     redirect_to root_path, notice: "Signed in as #{user.name || user.email}"
   rescue => e
     Rails.logger.error "SessionsController#create error: #{e.class} - #{e.message}\n#{e.backtrace.join("\n")}" if defined?(Rails)
@@ -27,6 +32,9 @@ class SessionsController < ApplicationController
 
   def destroy
     session.delete(:user_id)
+    session.delete(:user_name)
+    session.delete(:user_email)
+    session.delete(:user_image)
     redirect_to root_path, notice: 'Signed out successfully.'
   end
 end
