@@ -2,6 +2,8 @@ class SessionsController < ApplicationController
   # OmniAuth callback: /auth/:provider/callback
   def create
     auth = request.env['omniauth.auth']
+    Rails.logger.info "OmniAuth callback received. auth present? #{auth.present?}"
+    Rails.logger.info "OmniAuth auth keys: #{auth.keys.join(', ')}" if auth.respond_to?(:keys)
     
     # We need validation against missing data
     if auth.blank? || auth.dig('info').blank?

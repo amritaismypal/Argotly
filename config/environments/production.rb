@@ -64,6 +64,15 @@ Rottenpotatoes::Application.configure do
   # active storage
   config.active_storage.service = :database
 
+  # Redirect requests to a canonical host if APP_HOST is set (helps keep cookie domain
+  # consistent and prevents OAuth redirect mismatches when router/dyno hostnames vary).
+  if ENV['APP_HOST'].present?
+    # autoload path ensures middleware class is available
+    config.eager_load_paths << Rails.root.join('lib') unless config.eager_load_paths.include?(Rails.root.join('lib'))
+    require Rails.root.join('lib', 'middleware', 'canonical_host')
+    config.middleware.insert_before(0, CanonicalHost)
+  end
+
   # Log to STDOUT if requested (Heroku recommends logging to stdout)
   if ENV['RAILS_LOG_TO_STDOUT'].present?
     logger           = ActiveSupport::Logger.new($stdout)

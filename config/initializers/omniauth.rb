@@ -29,9 +29,14 @@ end
 OmniAuth.config.allowed_request_methods = %i[get post]
 
 Rails.application.config.middleware.use OmniAuth::Builder do
+  # Allow configuring via environment variables on Heroku (preferred there),
+  # fall back to Rails encrypted credentials for local development.
+  google_client_id     = ENV['GOOGLE_CLIENT_ID'] || Rails.application.credentials.dig(:google, :client_id)
+  google_client_secret = ENV['GOOGLE_CLIENT_SECRET'] || Rails.application.credentials.dig(:google, :client_secret)
+
   provider :google_oauth2,
-           Rails.application.credentials.dig(:google, :client_id),
-           Rails.application.credentials.dig(:google, :client_secret),
+           google_client_id,
+           google_client_secret,
            {
              scope: 'email,profile',
              prompt: 'select_account'
