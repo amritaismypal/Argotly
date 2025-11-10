@@ -46,3 +46,6 @@ bundle exec cucumber
 # Heroku deployment link: 
 
 http://shrouded-waters-20931-e1c2441bb7d9.herokuapp.com
+
+Eesha's deployment of main: 
+https://peaceful-gorge-71255-a099d38c9817.herokuapp.com/
