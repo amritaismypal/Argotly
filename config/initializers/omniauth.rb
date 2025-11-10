@@ -1,5 +1,26 @@
-# Tell OmniAuth what host to use (needed for GitHub Codespaces / proxies)
-OmniAuth.config.full_host = ENV.fetch("CODESPACE_URL", "http://localhost:3000")
+# Tell OmniAuth what host to use (useful in Codespaces or local development).
+# Do NOT force a full_host in production — allow OmniAuth to use the request's host
+# (Heroku will provide the correct host via the incoming request).
+if Rails.env.development? || Rails.env.test?
+  # In development/tests we want a predictable full_host; allow overriding via CODESPACE_URL
+    if ENV['CODESPACE_URL'].present?
+      OmniAuth.config.full_host = ENV['CODESPACE_URL']
+    else
+      OmniAuth.config.full_host = "http://localhost:3000"
+    end
+elsif ENV['CODESPACE_URL'].present?
+  # If someone explicitly sets CODESPACE_URL (rare in production), respect it.
+    # This block is not needed anymore as we handle it in development.
+    # OmniAuth.config.full_host = ENV['CODESPACE_URL']
+  elsif Rails.env.production?
+    # Preferred: set APP_HOST to the full host (including scheme), e.g.
+    #   https://your-app-name.herokuapp.com
+    if ENV['APP_HOST'].present?
+      OmniAuth.config.full_host = ENV['APP_HOST']
+    elsif ENV['HEROKU_APP_NAME'].present?
+      OmniAuth.config.full_host = "https://#{ENV['HEROKU_APP_NAME']}.herokuapp.com"
+    end
+end
 
 # Allow both GET and POST requests to the /auth/:provider endpoint.
 # OmniAuth 2+ and omniauth-rails_csrf_protection default to POST-only for security.
