@@ -10,8 +10,35 @@
   </head>
   <body>
     <%# These classes come from the Bootstrap CSS framework. %>
-    <nav class="navbar navbar-expand-lg bg-primary text-white mb-3">
-      <h1 class="title">Posts</h1>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary text-white mb-3">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="<%= root_path %>">Argotly</a>
+
+        <div class="collapse navbar-collapse justify-content-end">
+          <ul class="navbar-nav">
+            <% if session[:user_id].present? %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  <% if session[:user_image].present? %>
+                    <%= image_tag(session[:user_image], class: 'rounded-circle', width: 32, height: 32, alt: (session[:user_name] || 'Profile')) %>
+                  <% else %>
+                    <span class="badge badge-light text-primary"><%= (session[:user_name] || session[:user_email] || 'Me')[0].upcase %></span>
+                  <% end %>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="profileDropdown">
+                  <span class="dropdown-item-text"><strong><%= session[:user_name] || session[:user_email] %></strong></span>
+                  <div class="dropdown-divider"></div>
+                  <%= link_to 'Sign out', logout_path, class: 'dropdown-item' %>
+                </div>
+              </li>
+            <% else %>
+              <li class="nav-item">
+                <%= link_to 'Sign in', '/auth/google_oauth2', class: 'btn btn-light text-primary' %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
     </nav>
     <div class="container">
       <%# Render "flash" messages in our application. This loads _flash.erb %>
@@ -20,5 +47,8 @@
         <%= yield %>
       </main>
     </div>
+    <!-- Load Bootstrap JS dependencies (Popper) and Bootstrap's JS so dropdowns work -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
   </body>
 </html>
