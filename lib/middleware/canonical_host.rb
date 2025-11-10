@@ -1,4 +1,5 @@
-class CanonicalHost
+module Middleware
+  class CanonicalHost
   # Redirect any request whose host doesn't match the canonical host
   # (from ENV['APP_HOST'], without scheme) to the canonical host.
   # Example: if APP_HOST=https://peaceful-gorge-71255.herokuapp.com
@@ -26,4 +27,6 @@ class CanonicalHost
 
     @app.call(env)
   end
+  end
 end
+
