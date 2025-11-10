@@ -49,6 +49,10 @@ When /^(?:|I )go to (.+)$/ do |page_name|
   visit path_to(page_name)
 end
 
+When(/^I visit "([^"]*)"$/) do |path|
+  visit path
+end
+
 When /^(?:|I )press "([^"]*)"$/ do |button|
   click_button(button)
 end
@@ -125,6 +129,15 @@ Then /^(?:|I )should not see "([^"]*)"$/ do |text|
     page.should have_no_content(text)
   else
     assert page.has_no_content?(text)
+  end
+end
+
+Then(/^I should still see "([^"]*)"$/) do |text|
+  # alias for 'I should see' used in some features for readability
+  if page.respond_to? :should
+    page.should have_content(text)
+  else
+    assert page.has_content?(text)
   end
 end
 

@@ -41,7 +41,6 @@ end
 
 group :production do
   gem 'pg', '~> 1.1' # for Heroku deployment
-  gem 'rails_12factor'
 end
 
 group :test do
@@ -50,3 +49,8 @@ group :test do
   gem 'simplecov', require: false
   gem "rails-controller-testing"
 end
+
+# Oauth spec
+gem "omniauth"
+gem "omniauth-rails_csrf_protection" # protects against CSRF attacks
+gem "omniauth-google-oauth2"         # or github, facebook, etc.

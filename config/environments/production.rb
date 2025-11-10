@@ -11,13 +11,14 @@ Rottenpotatoes::Application.configure do
   config.eager_load = true
 
   # Disable Rails's static asset server (Apache or nginx will already do this)
-  config.serve_static_assets = false
+  # Let Rails serve static files when RAILS_SERVE_STATIC_FILES is set (Heroku sets this env var)
+  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
 
   # Compress JavaScripts and CSS
   # config.assets.js_compressor = :uglifier
 
-  # DO fallback to assets pipeline if a precompiled asset is missed
-  config.assets.compile = true
+  # Do NOT fallback to the asset pipeline for missing assets in production; precompile assets during build
+  config.assets.compile = false
 
   # Generate digests for assets URLs
   config.assets.digest = true
@@ -62,5 +63,21 @@ Rottenpotatoes::Application.configure do
 
   # active storage
   config.active_storage.service = :database
+
+  # Redirect requests to a canonical host if APP_HOST is set (helps keep cookie domain
+  # consistent and prevents OAuth redirect mismatches when router/dyno hostnames vary).
+  if ENV['APP_HOST'].present?
+    # autoload path ensures middleware class is available
+    config.eager_load_paths << Rails.root.join('lib') unless config.eager_load_paths.include?(Rails.root.join('lib'))
+    require Rails.root.join('lib', 'middleware', 'canonical_host')
+    config.middleware.insert_before(0, CanonicalHost)
+  end
+
+  # Log to STDOUT if requested (Heroku recommends logging to stdout)
+  if ENV['RAILS_LOG_TO_STDOUT'].present?
+    logger           = ActiveSupport::Logger.new($stdout)
+    logger.formatter = config.log_formatter
+    config.logger    = ActiveSupport::TaggedLogging.new(logger)
+  end
 
 end

@@ -10,4 +10,16 @@ Rottenpotatoes::Application.routes.draw do
 
   root to: "users#feed"
   #root to: redirect('/movies')
+
+  # routes for oauth2 flow
+  get '/auth/:provider/callback', to: 'sessions#create'
+  get '/auth/failure', to: redirect('/')
+
+  # logout route to clear session
+  get '/logout', to: 'sessions#destroy', as: :logout
+
+  # match '/auth/:provider', to: proc { [200, {}, ["OmniAuth hit"]] }, via: [:get, :post]
+
+
+
 end
