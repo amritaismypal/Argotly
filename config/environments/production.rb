@@ -69,8 +69,9 @@ Rottenpotatoes::Application.configure do
   if ENV['APP_HOST'].present?
     # autoload path ensures middleware class is available
     config.eager_load_paths << Rails.root.join('lib') unless config.eager_load_paths.include?(Rails.root.join('lib'))
-    require Rails.root.join('lib', 'middleware', 'canonical_host')
-    config.middleware.insert_before(0, CanonicalHost)
+    require Rails.root.join('lib', 'middleware', 'canonical_host').to_s
+    # middleware is namespaced under Middleware::CanonicalHost
+    config.middleware.insert_before(0, Middleware::CanonicalHost)
   end
 
   # Log to STDOUT if requested (Heroku recommends logging to stdout)
