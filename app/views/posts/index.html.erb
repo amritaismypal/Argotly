@@ -13,8 +13,8 @@
       <div class="avatar"></div>
       <div class="meta d-flex flex-column">
         <strong><%= link_to post.user.name, user_path(post.user) %></strong>
-        <% if post.user.respond_to?(:created_at) && post.user.created_at.present? %>
-          <time class="date"><%= post.user.created_at.strftime("%B %d, %Y") %></time>
+        <% if post.respond_to?(:created_at) && post.created_at.present? %>
+          <time class="date"><%= post.created_at.strftime("%B %d, %Y") %></time>
         <% end %>
       </div>
     </header>

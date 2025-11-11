@@ -9,7 +9,7 @@ Given "the following posts exist:" do |table|
     user = User.find_by(name: posts_attributes['user'])
     language = Language.find_by(name: posts_attributes['language'])
     
-    created_at_time = Time.parse(posts_attributes['created_at'])
+    created_at_time = Time.zone.parse(posts_attributes['created_at'])
 
     Post.create!(
       user_id: user.id,
