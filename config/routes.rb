@@ -5,7 +5,7 @@ Rottenpotatoes::Application.routes.draw do
   # Add new routes here
   get '/users/:user_id/languages/:language', to: 'my_personal_dicts#index', as: 'user_language'
 
-  #  #new for argotly (feed)
+  #new for argotly (feed)
   get "/feed", to: "users#feed", as: :feed
   # new for argotly personal feed
   get "/users/:id/posts", to: "users#posts", as: :user_posts
