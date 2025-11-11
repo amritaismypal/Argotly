@@ -7,6 +7,8 @@ Rottenpotatoes::Application.routes.draw do
 
   #  #new for argotly (feed)
   get "/feed", to: "users#feed", as: :feed
+  # new for argotly personal feed
+  get "/users/:id/posts", to "users#posts", as: :user_posts
 
   root to: "users#feed"
   #root to: redirect('/movies')

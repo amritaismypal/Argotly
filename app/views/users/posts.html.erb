@@ -1,0 +1,27 @@
+<% page_title = (@user.name.present? ? "#{@user.name}'s Posts" : "User ##{@user.id} - Posts") %>
+<% content_for :title, page_title %>
+
+<h2 class="mb-3"><%= page_title %></h2>
+<% if @posts.any? %>
+  <% @posts.each do |post| %>
+    <article class="post-card mb-3">
+      <header class="post-head d-flex align-items-center gap-2 mb-2">
+        <div class="avatar"></div>
+        <div class="meta d-flex flex-column">
+          <strong><%= @user.name.presence || @user.email %></strong>
+          <time class="date"><%= post.created_at.strftime("%b %e, %Y %l:%M %p") %></time>
+        </div>
+      </header>
+
+      <div class="post-body">
+        <p class="mb-2"><%= post.content %></p>
+      </div>
+
+      <nav class="post-actions">
+        <a href="#" class="translate me-3">Translate</a>
+      </nav>
+    </article>
+  <% end %>
+<% else %>
+  <div class="alert alert-secondary">No posts yet.</div>
+<% end %>
