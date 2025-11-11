@@ -1,0 +1,87 @@
+<% content_for :title, "Posts" %>
+
+<div class="feed-toolbar mb-3">
+  <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
+  <% languages.each do |name, code| %>
+    <span class="chip" data-lang-code="<%= code %>"><%= name %></span>
+  <% end %>
+</div>
+
+<% @posts.each do |post| %>
+  <article class="post-card mb-3">
+    <header class="post-head d-flex align-items-center gap-2 mb-2">
+      <div class="avatar"></div>
+      <div class="meta d-flex flex-column">
+        <strong><%= link_to post.user.name, user_path(post.user) %></strong>
+        <% if post.user.respond_to?(:created_at) && post.user.created_at.present? %>
+          <time class="date"><%= post.user.created_at.strftime("%B %d, %Y") %></time>
+        <% end %>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <p class="mb-2">
+        <%= post.content %>
+      </p>
+    </div>
+
+    <nav class="post-actions">
+      <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
+      <div class="translation-result" style="display: none;"></div>
+    </nav>
+  </article>
+<% end %>
+
+<%= javascript_tag do %>
+  document.addEventListener('DOMContentLoaded', function() {
+    let selectedLanguage = null;
+    
+    // Language chip selection
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        selectedLanguage = this.dataset.langCode;
+      });
+    });
+
+    // Translation handling
+    document.querySelectorAll('.translate').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        if (!selectedLanguage) {
+          alert('Please select a language first');
+          return;
+        }
+
+        const postId = this.dataset.postId;
+        const resultDiv = this.parentElement.querySelector('.translation-result');
+        
+        // Show loading state
+        resultDiv.style.display = 'block';
+        resultDiv.textContent = 'Translating...';
+
+        fetch(`/translate/${postId}?target_language=${selectedLanguage}`, {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            resultDiv.textContent = data.translation;
+          } else {
+            resultDiv.textContent = 'Translation failed';
+          }
+        })
+        .catch(error => {
+          resultDiv.textContent = 'Error occurred during translation';
+          console.error('Translation error:', error);
+        });
+      });
+    });
+  });
+<% end %>

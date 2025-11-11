@@ -1,7 +1,7 @@
 class MyPersonalDictsController < ApplicationController
   def index
     @user = User.find(params[:user_id])
-    @language = Language.find(params[:language])
+    @language = Language.find(params[:language_id])
     @personal_dict = MyPersonalDict.where(user: @user, language: @language)
   end
 

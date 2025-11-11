@@ -7,8 +7,8 @@ class UsersController < ApplicationController
     @user = User.find(params[:id])
   end
 
-  #new for argotly (feed)
-  def feed
+  #new for argotly (personal posts)
+  def personal_posts
     @users = User.all.order(created_at: :desc)
     render :index
   end
