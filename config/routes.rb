@@ -4,8 +4,11 @@ Rottenpotatoes::Application.routes.draw do
   resources :my_personal_dicts
   # Add new routes here
   get '/users/:user_id/languages/:language_id', to: 'my_personal_dicts#index', as: 'user_language'
+<<<<<<< HEAD
 
   post '/translate/:post_id', to: 'lang_translations#translate', as: 'translate_post'
+=======
+>>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
 
   post '/translate/:id', to: 'translations#translate', as: 'translate_post'
 
