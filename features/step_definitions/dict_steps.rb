@@ -4,8 +4,14 @@ Given(/^I am logged in as "([^"]*)"$/) do |email|
   @current_user = User.find_or_create_by!(email: email)
 end
 
-When(/^I view my "([^"]*)" personal dictionary$/) do |language|
-  @language = language
+Given "the following languages exist:" do |table|
+  table.hashes.each do |language_attributes|
+    Language.create!(language_attributes)
+  end
+end
+
+When(/^I view my "([^"]*)" personal dictionary$/) do |language_name|
+  @language = Language.find_by(name: language_name)
   visit user_language_path(language: @language, user_id: @current_user.id)
 end
 

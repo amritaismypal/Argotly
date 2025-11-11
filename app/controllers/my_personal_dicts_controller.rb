@@ -1,7 +1,7 @@
 class MyPersonalDictsController < ApplicationController
   def index
     @user = User.find(params[:user_id])
-    @language = params[:language]
+    @language = Language.find(params[:language])
     @personal_dict = MyPersonalDict.where(user: @user, language: @language)
   end
 
@@ -50,7 +50,7 @@ class MyPersonalDictsController < ApplicationController
   end
 
   def dict_params
-    params.require(:my_personal_dict).permit(:language, :word, :definition)
+    params.require(:my_personal_dict).permit(:language_id, :word, :definition)
   end
   
   def dict_update_params

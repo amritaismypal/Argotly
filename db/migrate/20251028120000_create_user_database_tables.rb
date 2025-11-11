@@ -16,10 +16,11 @@ class CreateUserDatabaseTables < ActiveRecord::Migration[5.2]
     add_index :friendships, [:user_id, :friend_id], unique: true
 
     create_table :languages do |t|
-      t.string :name
-      t.string :code
+      t.string :name, null: false
+      t.string :code, null: false
       t.timestamps
     end
+    add_index :languages, :name, unique: true
 
     create_table :user_languages do |t|
       t.references :user, null: false, foreign_key: true

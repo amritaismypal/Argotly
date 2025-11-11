@@ -33,34 +33,28 @@ languages = [
   { name: 'French', code: 'FR' }
 ]
 
-# languages = languages.map { |l| Language.create!(l) }
+languages = languages.map { |l| Language.create!(l) }
 
 # MyPersonalDict
 personal_dicts = [
-  { user_id: users[0].id, language: 'French', word: 'teuf', definition: 'party' },
-  { user_id: users[0].id, language: 'French', word: 'bouffer', definition: 'to eat' },
-  { user_id: users[1].id, language: 'English', word: 'slay', definition: 'do something really well' },
-  { user_id: users[2].id, language: 'Spanish', word: 'chismosa', definition: 'a woman who gossips' }
+  { user_id: users[0].id, language_id: languages[2].id, word: 'teuf', definition: 'party' },
+  { user_id: users[0].id, language_id: languages[2].id, word: 'bouffer', definition: 'to eat' },
+  { user_id: users[1].id, language_id: languages[0].id, word: 'slay', definition: 'do something really well' },
+  { user_id: users[2].id, language_id: languages[1].id, word: 'chismosa', definition: 'a woman who gossips' }
 ]
 personal_dicts.each { |pd| MyPersonalDict.create!(pd) }
 
-
-# rake aborted!
-# ActiveModel::UnknownAttributeError: unknown attribute 'user' for UserLanguage. (ActiveModel::UnknownAttributeError)
-
-#       raise UnknownAttributeError.new(self, name)
-# @TODO: do this after filling in the database schema
-# UserLanguages
-# UserLanguage.create!(user: users[0], language: languages[0])
-# UserLanguage.create!(user: users[0], language: languages[2])
-# UserLanguage.create!(user: users[1], language: languages[0])
-# UserLanguage.create!(user: users[2], language: languages[1])
+# # UserLanguages
+# UserLanguage.create!(user_id: users[0].id, language_id: languages[0].id)
+# UserLanguage.create!(user_id: users[0].id, language_id: languages[2].id)
+# UserLanguage.create!(user_id: users[1].id, language_id: languages[0].id)
+# UserLanguage.create!(user_id: users[2].id, language_id: languages[1].id)
 
 # Posts
-# posts = [
-#   { user: users[0], language: languages[0], content: 'Hello world!' },
-#   { user: users[1], language: languages[0], content: 'Hi Alice!' },
-#   { user: users[2], language: languages[1], content: '¡Hola a todos!' }
-# ]
+posts = [
+  { user_id: users[0].id, language_id: languages[0].id, content: 'Hello world!' },
+  { user_id: users[1].id, language_id: languages[0].id, content: 'Hi Alice!' },
+  { user_id: users[2].id, language_id: languages[1].id, content: 'chismosa' }
+]
 
-# posts.each { |p| Post.create!(p) }
+posts.each { |p| Post.create!(p) }

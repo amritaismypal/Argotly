@@ -1,4 +1,4 @@
-<h1><%= @language %> personal dictionary</h1>
+<h1><%= @language.name %> personal dictionary</h1>
 
 <% if flash[:alert] %>
   <p class="alert"><%= flash[:alert] %></p>
@@ -7,10 +7,9 @@
 <h2>Add a new word</h2>
 <%= form_for :my_personal_dict, url: my_personal_dicts_path do |f| %>
 	<%= hidden_field_tag :user_id, @user.id %>
-	<div>
-		<%= f.label :language, 'Language' %>
-		<%= f.text_field :language, value: @language, readonly: true %>
-	</div>
+    
+    <%= f.hidden_field :language_id, value: @language.id %>
+
 	<div>
 		<%= f.label :word, 'Word' %>
 		<%= f.text_field :word %>
