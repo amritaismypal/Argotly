@@ -1,0 +1,34 @@
+<%# app/views/my_personal_dicts/user.html.erb %>
+<% mine = defined?(current_user) && current_user && @user && (@user.id == current_user.id) %>
+<% display_name = (@user&.name.presence || @user&.email.presence || "User ##{@user&.id}") %>
+<% page_title = mine ? "Your Personal Dictionary" : "#{display_name}'s Personal Dictionary" %>
+<% content_for :title, page_title %>
+
+<h2 class="mb-3"><%= page_title %></h2>
+
+<div class="d-flex gap-2 mb-3">
+  <%= link_to "Personal Posts",
+              user_posts_path(user_id: @user.id),
+              class: "btn btn-outline-secondary" %>
+</div>
+
+<% if @entries.any? %>
+  <% @entries.each do |e| %>
+    <article class="post-card mb-3">
+      <div class="post-body">
+        <p class="mb-1">
+          <strong><%= e.word %></strong>
+          <% if e.definition.present? %> — <%= e.definition %><% end %>
+        </p>
+        <small class="text-muted">
+          <% if e.language %>
+            <span>Language: <%= e.language.try(:name) || e.language.try(:code) || e.language.id %></span> ·
+          <% end %>
+          <%= e.created_at&.strftime("%b %e, %Y %l:%M %p") %>
+        </small>
+      </div>
+    </article>
+  <% end %>
+<% else %>
+  <div class="alert alert-secondary">No dictionary entries yet.</div>
+<% end %>

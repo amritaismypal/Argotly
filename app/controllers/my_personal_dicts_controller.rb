@@ -56,4 +56,17 @@ class MyPersonalDictsController < ApplicationController
   def dict_update_params
     params.require(:my_personal_dict).permit(:definition)
   end
+
+  def user
+    @user    = User.find(params[:user_id])
+    @entries = MyPersonalDict.
+      includes(:language).
+      where(user_id: @user.id).
+      order(created_at: :desc)
+    render :user
+  rescue ActiveRecord::RecordNotFound
+    redirect_to users_path, alert: "User not found"
+  end
+
+   
 end

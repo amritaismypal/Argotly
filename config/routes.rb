@@ -10,6 +10,7 @@ Rottenpotatoes::Application.routes.draw do
   #  #new for argotly (feed)
   get "/feed", to: "posts#feed", as: :feed
   get "/users/:user_id/posts", to: "posts#user", as: :user_posts
+  get "/users/:user_id/dictionary", to: "my_personal_dicts#user", as: :user_dictionary
 
   root to: "posts#feed"
   #root to: redirect('/movies')
