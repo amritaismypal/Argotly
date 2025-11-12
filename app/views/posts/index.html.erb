@@ -48,20 +48,24 @@
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
-    let selectedLanguage = null;
-    
+    const languageField = document.getElementById('language_field');
+    const form = document.getElementById('feed_form');
+
     // Language chip selection
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', function() {
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        this.classList.add('active');
-        selectedLanguage = this.dataset.langCode;
-        // set hidden field value
-        const languageField = document.getElementById('language_field');
-        languageField.value = selectedLanguage;
+        if (this.classList.contains('active')) {
+          // deactivate chip
+          this.classList.remove('active');
+          languageField.value = ""; // clear the hidden field
+        } else {
+          // activate this chip, deactivate others
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          languageField.value = this.dataset.langCode;
+        }
 
         // submit the form to trigger filtering
-        const form = document.getElementById('feed_form');
         form.submit();
       });
     });
