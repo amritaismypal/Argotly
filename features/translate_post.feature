@@ -26,4 +26,9 @@ Feature: Translate a post
     Then I should see the translation "gossip" for that post
 
   # @javascript
-  Scenario: Translate a post does not translate a different post
+  # Scenario: Translating one post does not translate a different post
+  #   When I go to the feed page
+  #   And  I click the "Translate" button for the post "chismosa"
+  #   Then I should see "Translating..." for that post
+  #   Then I should see the translation "gossip" for that post
+  #   And  I should still see "bouffer" on another post
