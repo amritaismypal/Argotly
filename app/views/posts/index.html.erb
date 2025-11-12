@@ -49,11 +49,6 @@
     document.querySelectorAll('.translate').forEach(link => {
       link.addEventListener('click', function(e) {
         e.preventDefault();
-        
-        if (!selectedLanguage) {
-          alert('Please select a language first');
-          return;
-        }
 
         const postId = this.dataset.postId;
         const resultDiv = this.parentElement.querySelector('.translation-result');
@@ -62,7 +57,7 @@
         resultDiv.style.display = 'block';
         resultDiv.textContent = 'Translating...';
 
-        fetch(`/translate/${postId}?target_language=${selectedLanguage}`, {
+        fetch(`/translate/${postId}`, {
           method: 'POST',
           headers: {
             'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
@@ -72,9 +67,9 @@
         .then(response => response.json())
         .then(data => {
           if (data.success) {
-            resultDiv.textContent = data.translation;
+            resultDiv.textContent = data.translated_text;
           } else {
-            resultDiv.textContent = 'Translation failed';
+            resultDiv.textContent = (data.error || 'Unknown error');
           }
         })
         .catch(error => {
