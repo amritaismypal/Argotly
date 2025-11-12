@@ -1,11 +1,21 @@
 <% content_for :title, "Posts" %>
 
-<div class="feed-toolbar mb-3">
-  <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
-  <% languages.each do |name, code| %>
-    <span class="chip" data-lang-code="<%= code %>"><%= name %></span>
-  <% end %>
-</div>
+<%= form_with url: feed_path, method: :get, local: true, html: { autocomplete: "off", class: "d-flex gap-2" } do |f| %>
+  <%= f.text_field :query, value: params[:query], placeholder: "Search posts", class: "form-control flex-grow-1" %>
+  <%= f.hidden_field :language, value: params[:language] %> <!-- Keep current language -->
+  <%= f.submit "Search", class: "btn btn-primary" %>
+<% end %>
+
+<%= form_with url: feed_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
+  <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
+
+  <div class="feed-toolbar mb-3">
+    <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
+    <% languages.each do |name, code| %>
+      <span class="chip <%= 'active' if params[:language] == code %>" data-lang-code="<%= code %>"><%= name %></span>
+    <% end %>
+  </div>
+<% end %>
 
 <% @posts.each do |post| %>
   <article class="post-card mb-3">
@@ -46,6 +56,13 @@
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         this.classList.add('active');
         selectedLanguage = this.dataset.langCode;
+        // set hidden field value
+        const languageField = document.getElementById('language_field');
+        languageField.value = selectedLanguage;
+
+        // submit the form to trigger filtering
+        const form = document.getElementById('feed_form');
+        form.submit();
       });
     });
 
