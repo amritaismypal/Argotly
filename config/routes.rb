@@ -9,7 +9,6 @@ Rottenpotatoes::Application.routes.draw do
 
   #  #new for argotly (feed)
   get "/feed", to: "posts#feed", as: :feed
-  #user personal posts:
   get "/users/:user_id/posts", to: "posts#user", as: :user_posts
 
   root to: "posts#feed"
