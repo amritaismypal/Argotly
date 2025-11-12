@@ -1,5 +1,18 @@
 <% content_for :title, "Posts" %>
 
+<div class="d-flex justify-content-end mb-3">
+  <% if defined?(current_user) && current_user %>
+    <%= link_to "Your Personal Posts", user_posts_path(current_user), class: "btn btn-outline-secondary" %>
+  <% else %>
+    <%#= link_to "View Personal Posts", users_path, class: "btn btn-outline-secondary" %>
+    <%#= for testing making auto user 1: %>
+
+    <%= link_to "Your Personal Posts", user_posts_path(User.first), class: "btn btn-outline-secondary" %>
+
+  <% end %>
+</div>
+
+
 <div class="feed-toolbar mb-3">
   <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
   <% languages.each do |name, code| %>
