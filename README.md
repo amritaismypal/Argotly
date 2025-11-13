@@ -8,6 +8,22 @@ Eesha Barua (eb3649)
 
 Karina Nirmal (kkn2118)
 
+# Functionalities to test:
+
+You will be taken to a static page that represents the feed. Pressing "Argotly" in the top left corner reverts you back to this page no matter where you are.
+
+The login details are explained later down in the ReadMe.
+
+You can click one of the 3 language chips to filter posts by a certain language.
+
+Selecting "Translate" will translate the post into English (default language for now) and will keep other posts in their original language.
+
+The search bar allows you to type in whatever words you want to filter by certain posts.
+
+Selecting the "Personal Posts" button in the top right corner takes you to a preset user's personal posts that they have made. Once on that page, there is a button called "Personal Dictionary" that takes you to that user's personal dictionary.
+
+Right now, the personal dictionary static page above does not contain all of its functionality, but you can test it like this: in the URL, append "users/1/languages/3" to see the personal dictionary page and test various functionalities and edge cases (blank words and/or definitions, duplicates, capitalization). Note: other than French (id=3), other available languages are Spanish (id=2) and English (id=1). There are 3 preloaded users (user_ids 1,2,3).
+
 # Test/Run App Locally:
 
 Ruby version should be 3.4.1
@@ -51,7 +67,7 @@ export CODESPACE_URL="https://sinister-werewolf-595w79vpvqcpgwx-3000.app.github.
 If you’re running locally, run:
 
 ```
-export CODESPACE_URL="http://localhost:3000"
+export CODESPACE_URL="http://[::1]:3000"
 ```
 
 4. Start the Rails server
@@ -59,6 +75,11 @@ export CODESPACE_URL="http://localhost:3000"
 Run the application on port 3000:
 ```
 bin/rails server -b 0.0.0.0 -p 3000
+```
+
+or you can run:
+```
+rails server
 ```
 
 5. Verify OmniAuth connection
@@ -78,6 +99,9 @@ bundle exec rspec
 ```
 bundle exec cucumber
 ```
+
+Right now, one translation feature test is failing (and two more are commented out) due to issues surrounding mocking/stubbing the third party API call and dealing with getting cucumber to recognize changes in JavaScript.
+
 
 # Heroku deployment link: 
 
