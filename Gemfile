@@ -27,33 +27,33 @@ gem 'google-cloud-translate', '~> 3.0'
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
-  gem 'byebug'
+    gem 'byebug'
 
-  gem 'rspec-rails'
-  gem 'guard-rspec'
+      gem 'rspec-rails'
+        gem 'guard-rspec'
 
-  # Use sqlite3 as the database for Active Record
-  gem 'sqlite3', '~> 2.1'
+          # Use sqlite3 as the database for Active Record
+            gem 'sqlite3', '~> 2.1'
 
-end
+            end
 
-group :development do
-  # Access an IRB console on exception pages or by using <%= console %> in views
-  # gem 'web-console', '~> 2.0'
-end
+            group :development do
+              # Access an IRB console on exception pages or by using <%= console %> in views
+                # gem 'web-console', '~> 2.0'
+                end
 
-group :production do
-  gem 'pg', '~> 1.1' # for Heroku deployment
-end
+                group :production do
+                  gem 'pg', '~> 1.1' # for Heroku deployment
+                  end
 
-group :test do
-  gem 'cucumber-rails', require: false
-  gem 'database_cleaner-active_record'
-  gem 'simplecov', require: false
-  gem "rails-controller-testing"
-end
+                  group :test do
+                    gem 'cucumber-rails', require: false
+                      gem 'database_cleaner-active_record'
+                        gem 'simplecov', require: false
+                          gem "rails-controller-testing"
+                          end
 
-# Oauth spec
-gem "omniauth"
-gem "omniauth-rails_csrf_protection" # protects against CSRF attacks
-gem "omniauth-google-oauth2"         # or github, facebook, etc.
+                          # Oauth spec
+                          gem "omniauth"
+                          gem "omniauth-rails_csrf_protection" # protects against CSRF attacks
+                          gem "omniauth-google-oauth2"         # or github, facebook, etc.
