@@ -3,10 +3,13 @@
 <div class="d-flex justify-content-end mb-3">
   <% if defined?(current_user) && current_user %>
     <%= link_to "Your Personal Posts", user_posts_path(current_user), class: "btn btn-outline-secondary" %>
-  <% else %>
+  <% elsif User.any? %>
     <%= link_to "Your Personal Posts", user_posts_path(User.first), class: "btn btn-outline-secondary" %>
+  <% else %>
+    <%= link_to "View Personal Posts", users_path, class: "btn btn-outline-secondary" %>
   <% end %>
 </div>
+
 
 <%= form_with url: feed_path, method: :get, local: true, html: { autocomplete: "off", class: "d-flex gap-2" } do |f| %>
   <%= f.text_field :query, value: params[:query], placeholder: "Search posts", class: "form-control flex-grow-1" %>

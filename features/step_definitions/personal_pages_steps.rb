@@ -10,12 +10,12 @@ When(/^I visit the personal dictionary page for "([^"]*)"$/) do |name_or_email|
   visit user_dictionary_path(user_id: user.id)
 end
 
-Then(/^I should be on the personal posts page for "([^"]*)"$/) do |name_or_email|
+Then(/^I should see the personal posts page for "([^"]*)"$/) do |name_or_email|
   user = User.find_by(name: name_or_email) || User.find_by!(email: name_or_email)
   expect(page).to have_current_path(user_posts_path(user_id: user.id))
 end
 
-Then(/^I should be on the personal dictionary page for "([^"]*)"$/) do |name_or_email|
+Then(/^I should see the personal dictionary page for "([^"]*)"$/) do |name_or_email|
   user = User.find_by(name: name_or_email) || User.find_by!(email: name_or_email)
   expect(page).to have_current_path(user_dictionary_path(user_id: user.id))
 end

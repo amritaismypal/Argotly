@@ -52,9 +52,11 @@ Feature: Personal pages (Posts and Dictionary)
     When I go to the feed page
     Then I should see "Your Personal Posts"
     When I click "Your Personal Posts"
-    Then I should be on the personal posts page for "Alice"
+    Then I should see the personal posts page for "Alice"
     And  I should see "Navigation Post"
     When I click "Personal Dictionary"
-    Then I should be on the personal dictionary page for "Alice"
+    Then I should see the personal dictionary page for "Alice"
     When I click "Personal Posts"
-    Then I should be on the personal posts page for "Alice"
+    Then I should see the personal posts page for "Alice"
+
+  
