@@ -10,7 +10,10 @@ class PostsController < ApplicationController
 
   #new for argotly (feed)
   def feed
-    @posts = Post.includes(:user).all.order(created_at: :desc)
+    @posts = Post.includes(:user, :language)
+               .search(params[:query])
+               .by_language(params[:language])
+               .order(created_at: :desc)
     render :index
   end
 end

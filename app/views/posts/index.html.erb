@@ -1,11 +1,21 @@
 <% content_for :title, "Posts" %>
 
-<div class="feed-toolbar mb-3">
-  <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
-  <% languages.each do |name, code| %>
-    <span class="chip" data-lang-code="<%= code %>"><%= name %></span>
-  <% end %>
-</div>
+<%= form_with url: feed_path, method: :get, local: true, html: { autocomplete: "off", class: "d-flex gap-2" } do |f| %>
+  <%= f.text_field :query, value: params[:query], placeholder: "Search posts", class: "form-control flex-grow-1" %>
+  <%= f.hidden_field :language, value: params[:language] %> <!-- Keep current language -->
+  <%= f.submit "Search", class: "btn btn-primary" %>
+<% end %>
+
+<%= form_with url: feed_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
+  <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
+
+  <div class="feed-toolbar mb-3">
+    <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
+    <% languages.each do |name, code| %>
+      <span class="chip <%= 'active' if params[:language] == code %>" data-lang-code="<%= code %>"><%= name %></span>
+    <% end %>
+  </div>
+<% end %>
 
 <% @posts.each do |post| %>
   <article class="post-card mb-3">
@@ -34,14 +44,25 @@
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
-    let selectedLanguage = null;
-    
+    const languageField = document.getElementById('language_field');
+    const form = document.getElementById('feed_form');
+
     // Language chip selection
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', function() {
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        this.classList.add('active');
-        selectedLanguage = this.dataset.langCode;
+        if (this.classList.contains('active')) {
+          // deactivate chip
+          this.classList.remove('active');
+          languageField.value = ""; // clear the hidden field
+        } else {
+          // activate this chip, deactivate others
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          languageField.value = this.dataset.langCode;
+        }
+
+        // submit the form to trigger filtering
+        form.submit();
       });
     });
 

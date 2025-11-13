@@ -43,4 +43,9 @@ end
 
 Then(/the "([^"]*)" chip should not be active/) do |language|
   expect(page).to have_no_css('span.chip.active', text: language)
+
+end
+
+When(/I click on "(.*)"/) do |language_name|
+  find('.chip', text: language_name).click
 end

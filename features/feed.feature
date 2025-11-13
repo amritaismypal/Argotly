@@ -63,3 +63,19 @@ Feature: User Feed
   Scenario: Each card shows translate actions
     When I go to the feed page
     Then I should see "Translate"
+
+  Scenario: Post filtering
+    When I go to the feed page
+    And  I click on "Spanish"
+    Then I should see "chismosa"
+
+    When I click on "English"
+    Then I should see "Hello from Alice"
+    Then I should see "Bob's first post"
+    
+    When I fill in "Search posts" with "hel"
+    And I press "Search"
+    Then I should see "Hello from Alice"
+
+
+    
