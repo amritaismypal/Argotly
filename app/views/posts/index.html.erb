@@ -24,11 +24,7 @@
       <div class="meta d-flex flex-column">
         <strong><%= link_to post.user.name, user_path(post.user) %></strong>
         <% if post.user.respond_to?(:created_at) && post.user.created_at.present? %>
-<<<<<<< HEAD
           <time class="date"><%= post.created_at.strftime("%B %d, %Y") %></time>
-=======
-          <time class="date"><%= post.user.created_at.strftime("%B %d, %Y") %></time>
->>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
         <% end %>
       </div>
     </header>
@@ -74,14 +70,6 @@
     document.querySelectorAll('.translate').forEach(link => {
       link.addEventListener('click', function(e) {
         e.preventDefault();
-<<<<<<< HEAD
-=======
-        
-        if (!selectedLanguage) {
-          alert('Please select a language first');
-          return;
-        }
->>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
 
         const postId = this.dataset.postId;
         const resultDiv = this.parentElement.querySelector('.translation-result');
@@ -90,11 +78,7 @@
         resultDiv.style.display = 'block';
         resultDiv.textContent = 'Translating...';
 
-<<<<<<< HEAD
         fetch(`/translate/${postId}`, {
-=======
-        fetch(`/translate/${postId}?target_language=${selectedLanguage}`, {
->>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
           method: 'POST',
           headers: {
             'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
@@ -104,15 +88,9 @@
         .then(response => response.json())
         .then(data => {
           if (data.success) {
-<<<<<<< HEAD
             resultDiv.textContent = data.translated_text;
           } else {
             resultDiv.textContent = (data.error || 'Unknown error');
-=======
-            resultDiv.textContent = data.translation;
-          } else {
-            resultDiv.textContent = 'Translation failed';
->>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
           }
         })
         .catch(error => {

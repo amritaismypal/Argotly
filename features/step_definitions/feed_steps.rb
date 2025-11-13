@@ -31,8 +31,6 @@ Then(/I should see "([^"]*)" before "([^"]*)"/) do |name1, name2|
   name1_index = page.body.index(name1)
   name2_index = page.body.index(name2)
   expect(name1_index).to be < name2_index
-<<<<<<< HEAD
-<<<<<<< HEAD
 end
 
 When(/I click the "([^"]*)" chip/) do |language|
@@ -45,12 +43,9 @@ end
 
 Then(/the "([^"]*)" chip should not be active/) do |language|
   expect(page).to have_no_css('span.chip.active', text: language)
-=======
->>>>>>> 5ed2fb0 (Set up Posts DB and logic -> currently there is a timezone issue where the dates of posts are showing one day after when they were actually created)
-=======
+
 end
 
 When(/I click on "(.*)"/) do |language_name|
   find('.chip', text: language_name).click
->>>>>>> d181d6d (add rspec)
 end
