@@ -12,6 +12,8 @@ gem 'jquery-rails'
 
 gem 'puma'
 
+gem 'selenium-webdriver'
+
 
 # Use Unicorn as the app server
 # gem 'unicorn'

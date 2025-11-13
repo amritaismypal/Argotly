@@ -15,7 +15,7 @@ class MyPersonalDictsController < ApplicationController
 
     if @word.save
       flash[:alert] = 'Word added successfully'
-      redirect_to user_language_path(user_id: @word.user_id, language: @word.language)
+      redirect_to user_language_path(user_id: @word.user_id, language_id: @word.language.id)
     else
       @user = User.find(params[:user_id])
       @language = @word.language || params[:my_personal_dict][:language]
@@ -33,7 +33,7 @@ class MyPersonalDictsController < ApplicationController
     @word = MyPersonalDict.find(params[:id])
     if @word.update(dict_update_params)
       flash[:alert] = 'Word updated successfully'
-      redirect_to user_language_path(user_id: @word.user_id, language: @word.language)
+      redirect_to user_language_path(user_id: @word.user_id, language_id: @word.language.id)
     else
       flash.now[:alert] = @word.errors.full_messages.first
       render :edit
@@ -42,11 +42,10 @@ class MyPersonalDictsController < ApplicationController
 
   def destroy
     @word = MyPersonalDict.find(params[:id])
-    language = @word.language
     user_id = @word.user_id
     @word.destroy
     flash[:alert] = 'Word deleted successfully'
-    redirect_to user_language_path(user_id: user_id, language: language)
+    redirect_to user_language_path(user_id: user_id, language_id: @word.language.id)
   end
 
   def dict_params

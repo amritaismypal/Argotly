@@ -4,11 +4,11 @@ class GoogleTranslateService
   def self.translate(text, target_language)
     # Initialize the Google Cloud Translate client
     translate = Google::Cloud::Translate.translation_service do |config|
-      config.credentials = JSON.parse(ENV['GOOGLE_TRANSLATE_CREDENTIALS'])
+      config.credentials = JSON.parse(Rails.application.credentials.dig(:google, :translation_key_json))
     end
 
     # Set up the request
-    project_id = ENV['GOOGLE_CLOUD_PROJECT']
+    project_id = Rails.application.credentials.dig(:google, :translation_project_id)
     location_id = "global"
     parent = "projects/#{project_id}/locations/#{location_id}"
 

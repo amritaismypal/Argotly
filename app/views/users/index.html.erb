@@ -9,6 +9,12 @@
   <% end %>
 </div>
 
+<%= form_with url: feed_path, method: :get, local: true, html: { autocomplete: "off", class: "d-flex gap-2" } do |f| %>
+  <%= f.text_field :query, value: params[:query], placeholder: "Search users by name or bio", class: "form-control flex-grow-1" %>
+  <%= f.submit "Search", class: "btn btn-primary" %>
+<% end %>
+
+
 <div class="feed-toolbar mb-3">
   <% languages = { "Spanish" => "es", "French" => "fr", "Hindi" => "hi", "Portuguese" => "pt" } %>
   <% languages.each do |name, code| %>

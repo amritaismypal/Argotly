@@ -3,11 +3,12 @@ require 'rails_helper'
 # boilerplate https://medium.com/@umerqaisar/the-ultimate-guide-to-rspec-testing-in-rails-models-and-controllers-3acd2a67f3cd
 RSpec.describe MyPersonalDictsController, type: :controller do
   let(:user) { User.create!(name: "Dave", email: "dave@example.com") }
-  let(:dict) { MyPersonalDict.create!(user: user, word: "chismosa", definition: "A woman who gossips", language: "Spanish") }
+  let(:language) { Language.create!(name: "Spanish", code: "ES") }
+  let(:dict) { MyPersonalDict.create!(user: user, word: "chismosa", definition: "A woman who gossips", language: language) }
 
   context "Get /Index" do
     it "should render index page" do
-      get :index, params: { user_id: user.id, language: 'Spanish' }
+      get :index, params: { user_id: user.id, language_id: language.id }
       expect(response).to render_template :index
       expect(assigns(:personal_dict)).to eq([dict])
     end
@@ -30,13 +31,13 @@ RSpec.describe MyPersonalDictsController, type: :controller do
 
   context "Post /MyPersonalDict" do
     it "should create a word and definition with valid attributes" do
-      post :create, params: {user_id: user.id, my_personal_dict: {language: 'Spanish', word: 'Chismosa', definition: 'a woman who gossips'} }
-      expect(response).to redirect_to user_language_path(user_id: user.id, language: "Spanish")
+      post :create, params: {user_id: user.id, my_personal_dict: {language_id: language.id, word: 'Chismosa', definition: 'a woman who gossips'} }
+      expect(response).to redirect_to user_language_path(user_id: user.id, language_id: language.id)
       expect(flash[:alert]).to eq 'Word added successfully'
     end
 
     it "should not create a word and definition with invalid attributes" do
-      post :create, params: {user_id: user.id, my_personal_dict: {language: 'Spanish', word: '', definition: 'a woman who gossips'} }
+      post :create, params: {user_id: user.id, my_personal_dict: {language_id: language.id, word: '', definition: 'a woman who gossips'} }
       expect(response).to render_template :index
       expect(flash.now[:alert]).to eq 'Word cannot be blank'
     end
@@ -45,7 +46,7 @@ RSpec.describe MyPersonalDictsController, type: :controller do
   context "Put /MyPersonalDict" do
     it "should update a word and definition with valid attributes" do
       put :update, params: {id: dict.id, my_personal_dict: {definition: 'A person who gossips'} }
-      expect(response).to redirect_to user_language_path(user_id: user.id, language: dict.language)
+      expect(response).to redirect_to user_language_path(user_id: user.id, language_id: dict.language.id)
       expect(flash[:alert]).to eq 'Word updated successfully'
       expect(dict.reload.definition).to eq 'A person who gossips'
     end
@@ -61,7 +62,7 @@ RSpec.describe MyPersonalDictsController, type: :controller do
   context "Delete /MyPersonalDict" do
     it "should destroy a word and definition" do
       delete :destroy, params: {id: dict.id }
-      expect(response).to redirect_to user_language_path(user_id: user.id, language: dict.language)
+      expect(response).to redirect_to user_language_path(user_id: user.id, language_id: dict.language.id)
       expect(flash[:alert]).to eq 'Word deleted successfully'
       expect(MyPersonalDict.exists?(dict.id)).to be_falsey
     end
