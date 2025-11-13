@@ -12,9 +12,6 @@
               class: "btn btn-outline-secondary" %>
 </div>
 
-
-
-
 <div class="feed-toolbar mb-3">
   <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
   <% languages.each do |name, code| %>
@@ -38,11 +35,6 @@
           <%= post.content %>
         </p>
       </div>
-
-      <nav class="post-actions">
-        <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
-        <div class="translation-result" style="display: none;"></div>
-      </nav>
     </article>
   <% end %>
 <% else %>
@@ -62,43 +54,5 @@
       });
     });
 
-    // Translation handling
-    document.querySelectorAll('.translate').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-
-        if (!selectedLanguage) {
-          alert('Please select a language first');
-          return;
-        }
-
-        const postId = this.dataset.postId;
-        const resultDiv = this.parentElement.querySelector('.translation-result');
-
-        // Show loading state
-        resultDiv.style.display = 'block';
-        resultDiv.textContent = 'Translating...';
-
-        fetch(`/translate/${postId}?target_language=${selectedLanguage}`, {
-          method: 'POST',
-          headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            resultDiv.textContent = data.translation;
-          } else {
-            resultDiv.textContent = 'Translation failed';
-          }
-        })
-        .catch(error => {
-          resultDiv.textContent = 'Error occurred during translation';
-          console.error('Translation error:', error);
-        });
-      });
-    });
   });
 <% end %>

@@ -1,5 +1,11 @@
 require_dependency Rails.root.join('app/services/google_translate_service.rb')
 require 'rspec/mocks/standalone'
+require 'webmock/cucumber'
+
+Before('@javascript') do
+  # Allow Capybara's server
+  WebMock.disable_net_connect!(allow_localhost: true, allow: '[::1]')
+end
 
 # Make RSpec's 'allow', 'receive', etc. methods available in steps
 World(RSpec::Mocks::ExampleMethods)

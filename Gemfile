@@ -14,6 +14,9 @@ gem 'puma'
 
 gem 'selenium-webdriver'
 
+gem 'webmock', group: :test # attempting to make translation feature user stories work
+
+
 
 # Use Unicorn as the app server
 # gem 'unicorn'
