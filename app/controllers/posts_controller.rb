@@ -42,17 +42,31 @@ class PostsController < ApplicationController
 
   # PATCH/PUT /posts/:id
   def update
-    if @post.update(post_params)
-      redirect_to @post, notice: 'Post was successfully updated.'
-    else
-      render :edit, status: :unprocessable_entity
+    respond_to do |format|
+      if @post.update(post_params)
+        format.html { redirect_to @post, notice: 'Post was successfully updated.' }
+        format.json { 
+          render json: { 
+            success: true, 
+            content: @post.content,
+            language_id: @post.language_id
+          }
+        }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
+      end
     end
   end
 
   # DELETE /posts/:id
   def destroy
     @post.destroy
-    redirect_to posts_url, notice: 'Post was successfully deleted.'
+    
+    respond_to do |format|
+      format.html { redirect_to posts_url, notice: 'Post was successfully deleted.' }
+      format.json { render json: { success: true, message: 'Post was successfully deleted.' } }
+    end
   end
 
   #new for argotly (feed)
@@ -75,11 +89,20 @@ class PostsController < ApplicationController
 
   def set_post
     @post = Post.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    respond_to do |format|
+      format.html { redirect_to posts_path, alert: 'Post not found.' }
+      format.json { render json: { success: false, error: 'Post not found.' }, status: :not_found }
+    end
   end
 
   def authorize_user
     unless @post.user_id == current_user&.id
-      redirect_to posts_path, alert: 'You are not authorized to perform this action.'
+      respond_to do |format|
+        format.html { redirect_to posts_path, alert: 'You are not authorized to perform this action.' }
+        format.json { render json: { success: false, error: 'You are not authorized to perform this action.' }, status: :forbidden }
+      end
+      return false
     end
   end
 

@@ -39,6 +39,21 @@
   outline: none;
   box-shadow: none;
 }
+.post-controls {
+  margin-left: auto;
+}
+.post-controls .btn {
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.post-controls .btn:hover {
+  transform: translateY(-1px);
+}
+.post-edit-form textarea.form-control {
+  border: 1px solid #ced4da;
+  resize: none;
+}
 .avatar { width: 48px; height: 48px; border-radius: 999px; background: #e5e7eb; flex-shrink: 0; }
 .meta .date { color: #6b7280; font-size: .9rem; }
 .post-actions a { text-decoration: none; }
