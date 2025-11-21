@@ -1,0 +1,36 @@
+<% content_for :title, "Edit Post" %>
+
+<div class="container mt-4">
+  <h2>Edit Post</h2>
+
+  <%= form_with model: @post, local: true do |f| %>
+    <% if @post.errors.any? %>
+      <div class="alert alert-danger">
+        <h4><%= pluralize(@post.errors.count, "error") %> prohibited this post from being saved:</h4>
+        <ul>
+          <% @post.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= f.label :content, class: 'form-label' %>
+      <%= f.text_area :content, rows: 5, class: 'form-control', placeholder: "What's on your mind?" %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :language_id, "Language", class: 'form-label' %>
+      <%= f.select :language_id, 
+          Language.all.map { |l| [l.name, l.id] }, 
+          { prompt: "Select language" },
+          { class: "form-select" } %>
+    </div>
+
+    <div class="d-flex gap-2">
+      <%= f.submit "Update Post", class: "btn btn-primary" %>
+      <%= link_to "Cancel", @post, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>

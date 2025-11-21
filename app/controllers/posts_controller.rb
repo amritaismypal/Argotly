@@ -20,10 +20,19 @@ class PostsController < ApplicationController
   def create
     @post = current_user.posts.build(post_params)
     
-    if @post.save
-      redirect_to @post, notice: 'Post was successfully created.'
-    else
-      render :new, status: :unprocessable_entity
+    respond_to do |format|
+      if @post.save
+        format.html { redirect_to @post, notice: 'Post was successfully created.' }
+        format.json { 
+          render json: { 
+            success: true, 
+            post_html: render_to_string(partial: 'posts/post_card', locals: { post: @post }, formats: [:html])
+          }
+        }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
+      end
     end
   end
 

@@ -28,36 +28,102 @@
   </div>
 <% end %>
 
-
-<% @posts.each do |post| %>
-  <article class="post-card mb-3">
+<% if logged_in? %>
+  <!-- New Post Creation Form -->
+  <article class="post-card mb-4" id="new-post-card">
     <header class="post-head d-flex align-items-center gap-2 mb-2">
       <div class="avatar"></div>
       <div class="meta d-flex flex-column">
-        <strong><%= link_to post.user.name, user_path(post.user) %></strong>
-        <% if post.user.respond_to?(:created_at) && post.user.created_at.present? %>
-          <time class="date"><%= post.created_at.strftime("%B %d, %Y") %></time>
-        <% end %>
+        <strong><%= current_user.name %></strong>
+        <span class="date text-muted">Create a new post</span>
       </div>
     </header>
 
-    <div class="post-body">
-      <p class="mb-2">
-        <%= post.content %>
-      </p>
-    </div>
+    <%= form_with model: Post.new, id: "new-post-form", data: { turbo: false } do |f| %>
+      <div class="post-body">
+        <%= f.text_area :content, 
+            placeholder: "What's on your mind?", 
+            class: "form-control mb-2", 
+            rows: 3,
+            required: true %>
+        
+        <div class="d-flex gap-2 align-items-center">
+          <%= f.select :language_id, 
+              Language.all.map { |l| [l.name, l.id] }, 
+              { prompt: "Select language" },
+              { class: "form-select", style: "max-width: 200px;", required: true } %>
+          <%= f.submit "Post", class: "btn btn-primary ms-auto" %>
+        </div>
+      </div>
+    <% end %>
 
-    <nav class="post-actions">
-      <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
-      <div class="translation-result" style="display: none;"></div>
-    </nav>
+    <div id="post-error" class="alert alert-danger mt-2" style="display: none;"></div>
   </article>
 <% end %>
+
+<div id="posts-container">
+<% @posts.each do |post| %>
+  <%= render partial: 'post_card', locals: { post: post } %>
+<% end %>
+</div>
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
     const languageField = document.getElementById('language_field');
     const form = document.getElementById('feed_form');
+
+    // New Post Form Submission
+    const newPostForm = document.getElementById('new-post-form');
+    if (newPostForm) {
+      newPostForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const errorDiv = document.getElementById('post-error');
+        const submitBtn = this.querySelector('input[type="submit"]');
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.value = 'Posting...';
+        errorDiv.style.display = 'none';
+
+        fetch('/posts', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          },
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Clear the form
+            newPostForm.reset();
+            
+            // Add the new post to the top of the posts container
+            const postsContainer = document.getElementById('posts-container');
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = data.post_html;
+            postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
+            
+            // Re-attach translation handlers to the new post
+            attachTranslationHandlers();
+          } else {
+            errorDiv.textContent = data.error || 'Failed to create post';
+            errorDiv.style.display = 'block';
+          }
+        })
+        .catch(error => {
+          errorDiv.textContent = 'An error occurred while creating the post';
+          errorDiv.style.display = 'block';
+          console.error('Post creation error:', error);
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.value = 'Post';
+        });
+      });
+    }
 
     // Language chip selection
     document.querySelectorAll('.chip').forEach(chip => {
@@ -79,37 +145,49 @@
     });
 
     // Translation handling
-    document.querySelectorAll('.translate').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-
-        const postId = this.dataset.postId;
-        const resultDiv = this.parentElement.querySelector('.translation-result');
-        
-        // Show loading state
-        resultDiv.style.display = 'block';
-        resultDiv.textContent = 'Translating...';
-
-        fetch(`/translate/${postId}`, {
-          method: 'POST',
-          headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            resultDiv.textContent = data.translated_text;
-          } else {
-            resultDiv.textContent = (data.error || 'Unknown error');
-          }
-        })
-        .catch(error => {
-          resultDiv.textContent = 'Error occurred during translation';
-          console.error('Translation error:', error);
-        });
+    function attachTranslationHandlers() {
+      document.querySelectorAll('.translate').forEach(link => {
+        // Remove existing listener if any (to prevent duplicates)
+        link.replaceWith(link.cloneNode(true));
       });
-    });
+
+      document.querySelectorAll('.translate').forEach(link => {
+        link.addEventListener('click', handleTranslation);
+      });
+    }
+
+    function handleTranslation(e) {
+      e.preventDefault();
+
+      const postId = this.dataset.postId;
+      const resultDiv = this.parentElement.querySelector('.translation-result');
+      
+      // Show loading state
+      resultDiv.style.display = 'block';
+      resultDiv.textContent = 'Translating...';
+
+      fetch(`/translate/${postId}`, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          resultDiv.textContent = data.translated_text;
+        } else {
+          resultDiv.textContent = (data.error || 'Unknown error');
+        }
+      })
+      .catch(error => {
+        resultDiv.textContent = 'Error occurred during translation';
+        console.error('Translation error:', error);
+      });
+    }
+
+    // Initial attachment of translation handlers
+    attachTranslationHandlers();
   });
 <% end %>
