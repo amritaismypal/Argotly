@@ -28,39 +28,6 @@
   </div>
 <% end %>
 
-<% if logged_in? %>
-  <!-- New Post Creation Form -->
-  <article class="post-card mb-4" id="new-post-card">
-    <header class="post-head d-flex align-items-center gap-2 mb-2">
-      <div class="avatar"></div>
-      <div class="meta d-flex flex-column">
-        <strong><%= current_user.name %></strong>
-        <span class="date text-muted">Create a new post</span>
-      </div>
-    </header>
-
-    <%= form_with model: Post.new, id: "new-post-form", data: { turbo: false } do |f| %>
-      <div class="post-body">
-        <%= f.text_area :content, 
-            placeholder: "What's on your mind?", 
-            class: "form-control mb-2", 
-            rows: 3,
-            required: true %>
-        
-        <div class="d-flex gap-2 align-items-center">
-          <%= f.select :language_id, 
-              Language.all.map { |l| [l.name, l.id] }, 
-              { prompt: "Select language" },
-              { class: "form-select", style: "max-width: 200px;", required: true } %>
-          <%= f.submit "Post", class: "btn btn-primary ms-auto" %>
-        </div>
-      </div>
-    <% end %>
-
-    <div id="post-error" class="alert alert-danger mt-2" style="display: none;"></div>
-  </article>
-<% end %>
-
 <div id="posts-container">
 <% @posts.each do |post| %>
   <%= render partial: 'post_card', locals: { post: post } %>
