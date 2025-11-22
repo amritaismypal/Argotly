@@ -26,7 +26,7 @@ class PostsController < ApplicationController
         format.json { 
           render json: { 
             success: true, 
-            post_html: render_to_string(partial: 'posts/post_card', locals: { post: @post }, formats: [:html])
+            post_html: render_to_string(partial: 'posts/post_card', locals: { post: @post, show_controls: true }, formats: [:html])
           }
         }
       else

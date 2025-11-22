@@ -8,7 +8,7 @@
       <% end %>
     </div>
     
-    <% if logged_in? && current_user.id == post.user_id %>
+    <% if local_assigns[:show_controls] && logged_in? && current_user.id == post.user_id %>
       <div class="post-controls d-flex gap-2">
         <button class="btn btn-sm btn-outline-primary edit-post-btn" data-post-id="<%= post.id %>" title="Edit post">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -30,6 +30,7 @@
       <%= post.content %>
     </p>
     
+    <% if local_assigns[:show_controls] %>
     <!-- Edit form (hidden by default) -->
     <div class="post-edit-form" style="display: none;">
       <%= form_with model: post, class: "edit-post-form-inline", data: { post_id: post.id } do |f| %>
@@ -49,6 +50,7 @@
       <% end %>
       <div class="alert alert-danger mt-2 edit-error" style="display: none;"></div>
     </div>
+    <% end %>
   </div>
 
   <nav class="post-actions">
