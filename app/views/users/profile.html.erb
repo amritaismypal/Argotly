@@ -1,0 +1,69 @@
+<% content_for :title, "My Profile" %>
+
+<div class="profile-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-large" style="width: 80px; height: 80px; border-radius: 50%; background: #e5e7eb;"></div>
+    <div>
+      <h2 class="mb-1"><%= @user.name %></h2>
+      <p class="text-muted mb-0"><%= @user.email %></p>
+      <p class="text-muted mb-0">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Posts Section -->
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>My Posts</h3>
+      <span class="badge badge-secondary"><%= @posts.count %> posts</span>
+    </div>
+    
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <%= render partial: 'posts/post_card', locals: { post: post } %>
+      <% end %>
+    <% else %>
+      <div class="alert alert-info">
+        <p class="mb-0">You haven't created any posts yet.</p>
+        <%= link_to 'Create your first post', root_path, class: 'btn btn-primary btn-sm mt-2' %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Dictionary Section -->
+  <div class="col-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>My Dictionary</h3>
+      <span class="badge badge-secondary"><%= @dictionaries.count %> entries</span>
+    </div>
+    
+    <% if @dictionaries.any? %>
+      <div class="card">
+        <div class="list-group list-group-flush">
+          <% @dictionaries.group_by(&:language).each do |language_code, entries| %>
+            <div class="list-group-item">
+              <h6 class="mb-2"><%= language_code %></h6>
+              <small class="text-muted"><%= entries.count %> words</small>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      <%= link_to 'View Full Dictionary', user_dictionary_path(@user), class: 'btn btn-outline-primary btn-block mt-2' %>
+    <% else %>
+      <div class="alert alert-info">
+        <p class="mb-0">Your dictionary is empty.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .profile-header {
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+</style>

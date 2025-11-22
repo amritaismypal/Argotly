@@ -22,6 +22,9 @@ Rottenpotatoes::Application.routes.draw do
   # logout route to clear session
   get '/logout', to: 'sessions#destroy', as: :logout
 
+  # Profile page
+  get '/profile', to: 'users#profile', as: :profile
+
   # Development-only: quick sign in for testing
   get '/dev_login', to: 'application#dev_login' if Rails.env.development?
 
