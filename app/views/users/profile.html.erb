@@ -1,0 +1,360 @@
+<% content_for :title, "My Profile" %>
+
+<div class="profile-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-large" style="width: 80px; height: 80px; border-radius: 50%; background: #e5e7eb;"></div>
+    <div>
+      <h2 class="mb-1"><%= @user.name %></h2>
+      <p class="text-muted mb-0">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Posts Section -->
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>My Posts</h3>
+      <span class="badge badge-secondary"><%= @posts.count %> posts</span>
+    </div>
+    
+    <!-- New Post Creation Form -->
+    <article class="post-card mb-4" id="new-post-card">
+      <header class="post-head d-flex align-items-center gap-2 mb-2">
+        <div class="avatar"></div>
+        <div class="meta d-flex flex-column">
+          <strong><%= current_user.name %></strong>
+          <span class="date text-muted">Create a new post</span>
+        </div>
+      </header>
+
+      <%= form_with model: Post.new, id: "new-post-form", data: { turbo: false } do |f| %>
+        <div class="post-body">
+          <%= f.text_area :content, 
+              placeholder: "What's on your mind?", 
+              class: "form-control mb-2", 
+              rows: 3,
+              required: true %>
+          
+          <div class="d-flex gap-2 align-items-center">
+            <%= f.select :language_id, 
+                Language.all.map { |l| [l.name, l.id] }, 
+                { prompt: "Select language" },
+                { class: "form-select", style: "max-width: 200px;", required: true } %>
+            <%= f.submit "Post", class: "btn btn-primary ms-auto" %>
+          </div>
+        </div>
+      <% end %>
+
+      <div id="post-error" class="alert alert-danger mt-2" style="display: none;"></div>
+    </article>
+    
+    <div id="posts-container">
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <%= render partial: 'posts/post_card', locals: { post: post, show_controls: true } %>
+      <% end %>
+    <% else %>
+      <div class="alert alert-info">
+        <p class="mb-0">You haven't created any posts yet. Use the form above to create your first post!</p>
+      </div>
+    <% end %>
+    </div>
+  </div>
+
+  <!-- Dictionary Section -->
+  <div class="col-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>My Dictionary</h3>
+      <span class="badge badge-secondary"><%= @dictionaries.count %> entries</span>
+    </div>
+    
+    <% if @dictionaries.any? %>
+      <div class="card">
+        <div class="list-group list-group-flush">
+          <% @dictionaries.group_by(&:language).each do |language_code, entries| %>
+            <div class="list-group-item">
+              <h6 class="mb-2"><%= language_code %></h6>
+              <small class="text-muted"><%= entries.count %> words</small>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      <%= link_to 'View Full Dictionary', user_dictionary_path(@user), class: 'btn btn-outline-primary btn-block mt-2' %>
+    <% else %>
+      <div class="alert alert-info">
+        <p class="mb-0">Your dictionary is empty.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .profile-header {
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+</style>
+
+<%= javascript_tag do %>
+  document.addEventListener('DOMContentLoaded', function() {
+    // New Post Form Submission
+    const newPostForm = document.getElementById('new-post-form');
+    if (newPostForm) {
+      newPostForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const errorDiv = document.getElementById('post-error');
+        const submitBtn = this.querySelector('input[type="submit"]');
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.value = 'Posting...';
+        errorDiv.style.display = 'none';
+
+        fetch('/posts', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Accept': 'application/json',
+          },
+          body: formData
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // Clear the form
+            newPostForm.reset();
+            
+            // Add the new post to the top of the posts container
+            const postsContainer = document.getElementById('posts-container');
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = data.post_html;
+            postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
+            
+            // Re-attach handlers to the new post
+            attachTranslationHandlers();
+            attachEditDeleteHandlers();
+          } else {
+            errorDiv.textContent = data.error || 'Failed to create post';
+            errorDiv.style.display = 'block';
+          }
+        })
+        .catch(error => {
+          errorDiv.textContent = 'An error occurred while creating the post';
+          errorDiv.style.display = 'block';
+          console.error('Post creation error:', error);
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.value = 'Post';
+        });
+      });
+    }
+
+    // Translation handling
+    function attachTranslationHandlers() {
+      document.querySelectorAll('.translate').forEach(link => {
+        // Remove existing listener if any (to prevent duplicates)
+        link.replaceWith(link.cloneNode(true));
+      });
+
+      document.querySelectorAll('.translate').forEach(link => {
+        link.addEventListener('click', handleTranslation);
+      });
+    }
+
+    function handleTranslation(e) {
+      e.preventDefault();
+
+      const postId = this.dataset.postId;
+      const resultDiv = this.parentElement.querySelector('.translation-result');
+      
+      // Show loading state
+      resultDiv.style.display = 'block';
+      resultDiv.textContent = 'Translating...';
+
+      fetch(`/translate/${postId}`, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          resultDiv.textContent = data.translated_text;
+        } else {
+          resultDiv.textContent = (data.error || 'Unknown error');
+        }
+      })
+      .catch(error => {
+        resultDiv.textContent = 'Error occurred during translation';
+        console.error('Translation error:', error);
+      });
+    }
+
+    // Edit post functionality
+    function attachEditDeleteHandlers() {
+      // Edit button handlers
+      document.querySelectorAll('.edit-post-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const postCard = this.closest('.post-card');
+          const postContent = postCard.querySelector('.post-content');
+          const editForm = postCard.querySelector('.post-edit-form');
+          
+          // Toggle visibility
+          postContent.style.display = 'none';
+          editForm.style.display = 'block';
+        });
+      });
+      
+      // Cancel edit button handlers
+      document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const postCard = this.closest('.post-card');
+          const postContent = postCard.querySelector('.post-content');
+          const editForm = postCard.querySelector('.post-edit-form');
+          const errorDiv = editForm.querySelector('.edit-error');
+          
+          // Reset and hide
+          editForm.querySelector('form').reset();
+          errorDiv.style.display = 'none';
+          postContent.style.display = 'block';
+          editForm.style.display = 'none';
+        });
+      });
+      
+      // Edit form submission handlers
+      document.querySelectorAll('.edit-post-form-inline').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const postId = this.dataset.postId;
+          const formData = new FormData(this);
+          const submitBtn = this.querySelector('input[type="submit"]');
+          const errorDiv = this.closest('.post-edit-form').querySelector('.edit-error');
+          const postCard = this.closest('.post-card');
+          
+          submitBtn.disabled = true;
+          submitBtn.value = 'Saving...';
+          errorDiv.style.display = 'none';
+          
+          fetch(`/posts/${postId}`, {
+            method: 'PATCH',
+            headers: {
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json',
+            },
+            body: formData
+          })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              // Update the post content
+              const postContent = postCard.querySelector('.post-content');
+              postContent.textContent = data.content;
+              
+              // Hide edit form, show content
+              postCard.querySelector('.post-edit-form').style.display = 'none';
+              postContent.style.display = 'block';
+              
+              // Show success message briefly
+              const tempAlert = document.createElement('div');
+              tempAlert.className = 'alert alert-success alert-dismissible fade show';
+              tempAlert.innerHTML = 'Post updated successfully!';
+              postCard.insertBefore(tempAlert, postCard.firstChild);
+              
+              setTimeout(() => tempAlert.remove(), 3000);
+            } else {
+              errorDiv.textContent = data.error || 'Failed to update post';
+              errorDiv.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            errorDiv.textContent = 'An error occurred while updating the post';
+            errorDiv.style.display = 'block';
+            console.error('Post update error:', error);
+          })
+          .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.value = 'Save';
+          });
+        });
+      });
+      
+      // Delete button handlers
+      document.querySelectorAll('.delete-post-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          const postId = this.dataset.postId;
+          const postCard = this.closest('.post-card');
+          
+          fetch(`/posts/${postId}`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              // Fade out and remove the post card
+              postCard.style.transition = 'opacity 0.3s';
+              postCard.style.opacity = '0';
+              
+              setTimeout(() => {
+                postCard.remove();
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                  <strong>Success!</strong> Post deleted successfully.
+                  <button type="button" class="close" data-dismiss="alert">&times;</button>
+                `;
+                document.getElementById('posts-container').insertBefore(alert, document.getElementById('posts-container').firstChild);
+                
+                setTimeout(() => alert.remove(), 5000);
+              }, 300);
+            } else {
+              alert(data.error || 'Failed to delete post');
+            }
+          })
+          .catch(error => {
+            alert('An error occurred while deleting the post');
+            console.error('Post deletion error:', error);
+          });
+        });
+      });
+    }
+    
+    // Initial attachment of handlers
+    attachTranslationHandlers();
+    attachEditDeleteHandlers();
+  });
+<% end %>

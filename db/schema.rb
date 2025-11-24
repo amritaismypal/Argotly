@@ -48,11 +48,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_031125) do
   end
 
   create_table "languages", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "code", null: false
+    t.string "name"
+    t.string "code"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.index ["name"], name: "index_languages_on_name", unique: true
   end
 
   create_table "movies", force: :cascade do |t|
@@ -66,15 +65,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_031125) do
 
   create_table "my_personal_dicts", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.integer "language_id", null: false
+    t.string "language", null: false
     t.string "word"
     t.text "definition"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.index ["language_id"], name: "index_my_personal_dicts_on_language_id"
-    t.index ["user_id", "language_id", "word"], name: "index_my_personal_dicts_on_user_id_and_language_id_and_word", unique: true
-    t.index ["user_id", "language_id"], name: "index_my_personal_dicts_on_user_id_and_language_id"
-    t.index ["user_id"], name: "index_my_personal_dicts_on_user_id"
+    t.index ["user_id", "language", "word"], name: "index_my_personal_dicts_on_user_id_and_language_and_word", unique: true
+    t.index ["user_id", "language"], name: "index_my_personal_dicts_on_user_id_and_language"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -107,7 +104,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_031125) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
-  add_foreign_key "my_personal_dicts", "languages"
   add_foreign_key "my_personal_dicts", "users"
   add_foreign_key "posts", "languages"
   add_foreign_key "posts", "users"

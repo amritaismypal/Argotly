@@ -28,36 +28,76 @@
   </div>
 <% end %>
 
-
+<div id="posts-container">
 <% @posts.each do |post| %>
-  <article class="post-card mb-3">
-    <header class="post-head d-flex align-items-center gap-2 mb-2">
-      <div class="avatar"></div>
-      <div class="meta d-flex flex-column">
-        <strong><%= link_to post.user.name, user_path(post.user) %></strong>
-        <% if post.user.respond_to?(:created_at) && post.user.created_at.present? %>
-          <time class="date"><%= post.created_at.strftime("%B %d, %Y") %></time>
-        <% end %>
-      </div>
-    </header>
-
-    <div class="post-body">
-      <p class="mb-2">
-        <%= post.content %>
-      </p>
-    </div>
-
-    <nav class="post-actions">
-      <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
-      <div class="translation-result" style="display: none;"></div>
-    </nav>
-  </article>
+  <%= render partial: 'post_card', locals: { post: post } %>
 <% end %>
+</div>
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
     const languageField = document.getElementById('language_field');
     const form = document.getElementById('feed_form');
+
+    // New Post Form Submission
+    const newPostForm = document.getElementById('new-post-form');
+    if (newPostForm) {
+      newPostForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const errorDiv = document.getElementById('post-error');
+        const submitBtn = this.querySelector('input[type="submit"]');
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.value = 'Posting...';
+        errorDiv.style.display = 'none';
+
+        fetch('/posts', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Accept': 'application/json',
+          },
+          body: formData
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // Clear the form
+            newPostForm.reset();
+            
+            // Add the new post to the top of the posts container
+            const postsContainer = document.getElementById('posts-container');
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = data.post_html;
+            postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
+            
+            // Re-attach handlers to the new post
+            attachTranslationHandlers();
+            attachEditDeleteHandlers();
+          } else {
+            errorDiv.textContent = data.error || 'Failed to create post';
+            errorDiv.style.display = 'block';
+          }
+        })
+        .catch(error => {
+          errorDiv.textContent = 'An error occurred while creating the post';
+          errorDiv.style.display = 'block';
+          console.error('Post creation error:', error);
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.value = 'Post';
+        });
+      });
+    }
 
     // Language chip selection
     document.querySelectorAll('.chip').forEach(chip => {
@@ -79,37 +119,201 @@
     });
 
     // Translation handling
-    document.querySelectorAll('.translate').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
+    function attachTranslationHandlers() {
+      document.querySelectorAll('.translate').forEach(link => {
+        // Remove existing listener if any (to prevent duplicates)
+        link.replaceWith(link.cloneNode(true));
+      });
 
-        const postId = this.dataset.postId;
-        const resultDiv = this.parentElement.querySelector('.translation-result');
-        
-        // Show loading state
-        resultDiv.style.display = 'block';
-        resultDiv.textContent = 'Translating...';
+      document.querySelectorAll('.translate').forEach(link => {
+        link.addEventListener('click', handleTranslation);
+      });
+    }
 
-        fetch(`/translate/${postId}`, {
-          method: 'POST',
-          headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            resultDiv.textContent = data.translated_text;
-          } else {
-            resultDiv.textContent = (data.error || 'Unknown error');
-          }
-        })
-        .catch(error => {
-          resultDiv.textContent = 'Error occurred during translation';
-          console.error('Translation error:', error);
+    function handleTranslation(e) {
+      e.preventDefault();
+
+      const postId = this.dataset.postId;
+      const resultDiv = this.parentElement.querySelector('.translation-result');
+      
+      // Show loading state
+      resultDiv.style.display = 'block';
+      resultDiv.textContent = 'Translating...';
+
+      fetch(`/translate/${postId}`, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          resultDiv.textContent = data.translated_text;
+        } else {
+          resultDiv.textContent = (data.error || 'Unknown error');
+        }
+      })
+      .catch(error => {
+        resultDiv.textContent = 'Error occurred during translation';
+        console.error('Translation error:', error);
+      });
+    }
+
+    // Initial attachment of translation handlers
+    attachTranslationHandlers();
+    
+    // Edit post functionality
+    function attachEditDeleteHandlers() {
+      // Edit button handlers
+      document.querySelectorAll('.edit-post-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const postCard = this.closest('.post-card');
+          const postContent = postCard.querySelector('.post-content');
+          const editForm = postCard.querySelector('.post-edit-form');
+          
+          // Toggle visibility
+          postContent.style.display = 'none';
+          editForm.style.display = 'block';
         });
       });
-    });
+      
+      // Cancel edit button handlers
+      document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const postCard = this.closest('.post-card');
+          const postContent = postCard.querySelector('.post-content');
+          const editForm = postCard.querySelector('.post-edit-form');
+          const errorDiv = editForm.querySelector('.edit-error');
+          
+          // Reset and hide
+          editForm.querySelector('form').reset();
+          errorDiv.style.display = 'none';
+          postContent.style.display = 'block';
+          editForm.style.display = 'none';
+        });
+      });
+      
+      // Edit form submission handlers
+      document.querySelectorAll('.edit-post-form-inline').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const postId = this.dataset.postId;
+          const formData = new FormData(this);
+          const submitBtn = this.querySelector('input[type="submit"]');
+          const errorDiv = this.closest('.post-edit-form').querySelector('.edit-error');
+          const postCard = this.closest('.post-card');
+          
+          submitBtn.disabled = true;
+          submitBtn.value = 'Saving...';
+          errorDiv.style.display = 'none';
+          
+          fetch(`/posts/${postId}`, {
+            method: 'PATCH',
+            headers: {
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json',
+            },
+            body: formData
+          })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              // Update the post content
+              const postContent = postCard.querySelector('.post-content');
+              postContent.textContent = data.content;
+              
+              // Hide edit form, show content
+              postCard.querySelector('.post-edit-form').style.display = 'none';
+              postContent.style.display = 'block';
+              
+              // Show success message briefly
+              const tempAlert = document.createElement('div');
+              tempAlert.className = 'alert alert-success alert-dismissible fade show';
+              tempAlert.innerHTML = 'Post updated successfully!';
+              postCard.insertBefore(tempAlert, postCard.firstChild);
+              
+              setTimeout(() => tempAlert.remove(), 3000);
+            } else {
+              errorDiv.textContent = data.error || 'Failed to update post';
+              errorDiv.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            errorDiv.textContent = 'An error occurred while updating the post';
+            errorDiv.style.display = 'block';
+            console.error('Post update error:', error);
+          })
+          .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.value = 'Save';
+          });
+        });
+      });
+      
+      // Delete button handlers
+      document.querySelectorAll('.delete-post-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          const postId = this.dataset.postId;
+          const postCard = this.closest('.post-card');
+          
+          fetch(`/posts/${postId}`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              // Fade out and remove the post card
+              postCard.style.transition = 'opacity 0.3s';
+              postCard.style.opacity = '0';
+              
+              setTimeout(() => {
+                postCard.remove();
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                  <strong>Success!</strong> Post deleted successfully.
+                  <button type="button" class="close" data-dismiss="alert">&times;</button>
+                `;
+                document.getElementById('posts-container').insertBefore(alert, document.getElementById('posts-container').firstChild);
+                
+                setTimeout(() => alert.remove(), 5000);
+              }, 300);
+            } else {
+              alert(data.error || 'Failed to delete post');
+            }
+          })
+          .catch(error => {
+            alert('An error occurred while deleting the post');
+            console.error('Post deletion error:', error);
+          });
+        });
+      });
+    }
+    
+    // Initial attachment of edit/delete handlers
+    attachEditDeleteHandlers();
   });
 <% end %>

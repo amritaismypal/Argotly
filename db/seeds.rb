@@ -37,10 +37,10 @@ languages = languages.map { |l| Language.create!(l) }
 
 # MyPersonalDict
 personal_dicts = [
-  { user_id: users[0].id, language_id: languages[2].id, word: 'teuf', definition: 'party' },
-  { user_id: users[0].id, language_id: languages[2].id, word: 'bouffer', definition: 'to eat' },
-  { user_id: users[1].id, language_id: languages[0].id, word: 'slay', definition: 'do something really well' },
-  { user_id: users[2].id, language_id: languages[1].id, word: 'chismosa', definition: 'a woman who gossips' }
+  { user_id: users[0].id, language: 'French', word: 'teuf', definition: 'party' },
+  { user_id: users[0].id, language: 'French', word: 'bouffer', definition: 'to eat' },
+  { user_id: users[1].id, language: 'English', word: 'slay', definition: 'do something really well' },
+  { user_id: users[2].id, language: 'Spanish', word: 'chismosa', definition: 'a woman who gossips' }
 ]
 personal_dicts.each { |pd| MyPersonalDict.create!(pd) }
 

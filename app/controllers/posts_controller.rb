@@ -1,11 +1,72 @@
 class PostsController < ApplicationController
+  before_action :require_login, only: [:new, :create, :edit, :update, :destroy]
+  before_action :set_post, only: [:show, :edit, :update, :destroy]
+  before_action :authorize_user, only: [:edit, :update, :destroy]
+
   def index
     @posts = Post.all
   end
 
   def show
-    @post = Post.find(params[:id])
     @user = @post.user
+  end
+
+  # GET /posts/new
+  def new
+    @post = Post.new
+  end
+
+  # POST /posts
+  def create
+    @post = current_user.posts.build(post_params)
+    
+    respond_to do |format|
+      if @post.save
+        format.html { redirect_to @post, notice: 'Post was successfully created.' }
+        format.json { 
+          render json: { 
+            success: true, 
+            post_html: render_to_string(partial: 'posts/post_card', locals: { post: @post, show_controls: true }, formats: [:html])
+          }
+        }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # GET /posts/:id/edit
+  def edit
+  end
+
+  # PATCH/PUT /posts/:id
+  def update
+    respond_to do |format|
+      if @post.update(post_params)
+        format.html { redirect_to @post, notice: 'Post was successfully updated.' }
+        format.json { 
+          render json: { 
+            success: true, 
+            content: @post.content,
+            language_id: @post.language_id
+          }
+        }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /posts/:id
+  def destroy
+    @post.destroy
+    
+    respond_to do |format|
+      format.html { redirect_to posts_url, notice: 'Post was successfully deleted.' }
+      format.json { render json: { success: true, message: 'Post was successfully deleted.' } }
+    end
   end
 
   #new for argotly (feed)
@@ -16,10 +77,36 @@ class PostsController < ApplicationController
                .order(created_at: :desc)
     render :index
   end
+  
   #new for argotly personal posts
   def user
     @user = User.find(params[:user_id])
     @posts = Post.where(user_id: @user.id).order(created_at: :desc)
     render :user
+  end
+
+  private
+
+  def set_post
+    @post = Post.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    respond_to do |format|
+      format.html { redirect_to posts_path, alert: 'Post not found.' }
+      format.json { render json: { success: false, error: 'Post not found.' }, status: :not_found }
+    end
+  end
+
+  def authorize_user
+    unless @post.user_id == current_user&.id
+      respond_to do |format|
+        format.html { redirect_to posts_path, alert: 'You are not authorized to perform this action.' }
+        format.json { render json: { success: false, error: 'You are not authorized to perform this action.' }, status: :forbidden }
+      end
+      return false
+    end
+  end
+
+  def post_params
+    params.require(:post).permit(:content, :language_id)
   end
 end
