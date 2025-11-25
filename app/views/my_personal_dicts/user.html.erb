@@ -1,46 +1,99 @@
 <%# app/views/my_personal_dicts/user.html.erb %>
 <% mine = defined?(current_user) && current_user && @user && (@user.id == current_user.id) %>
 <% display_name = (@user&.name.presence || @user&.email.presence || "User ##{@user&.id}") %>
-<% page_title = mine ? "Your Personal Dictionary" : "#{display_name}'s Personal Dictionary" %>
+<% page_title = mine ? "My Personal Dictionary" : "#{display_name}'s Personal Dictionary" %>
 <% content_for :title, page_title %>
 
-<h2 class="mb-3"><%= page_title %></h2>
-<% if mine %>
-  <div class="mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0 text-left"><%= page_title %></h2>
+  <% if mine %>
     <%= link_to "Back to My Profile",
                 profile_path,
-                class: "btn btn-outline-secondary" %>
-  </div>
-<% end %>
+                class: "btn btn-outline-secondary ms-auto" %>
+  <% end %>
+</div>
 
+<div class="feed-toolbar mb-3">
+  <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
+  <% languages.each do |name, code| %>
+    <span class="chip" data-lang-code="<%= code %>"><%= name %></span>
+  <% end %>
+</div>
 
 <% if @entries.any? %>
   <% @entries.each do |e| %>
-    <article class="post-card mb-3">
+    <%
+      lang_code = if e.language.respond_to?(:code)
+                    e.language.code
+                  elsif e.language.is_a?(String) && e.language.length == 2
+                    e.language.upcase
+                  elsif e.language.is_a?(String)
+                    case e.language.downcase
+                    when 'spanish' then 'ES'
+                    when 'french' then 'FR'
+                    when 'english' then 'EN'
+                    else e.language.upcase
+                    end
+                  else
+                    e.language.to_s.upcase
+                  end
+      
+      display_language = if e.language.respond_to?(:name)
+                          e.language.name
+                        elsif e.language.respond_to?(:code)
+                          e.language.code
+                        else
+                          e.language
+                        end
+    %>
+    <article class="post-card mb-3" data-lang="<%= lang_code %>">
       <div class="post-body">
         <p class="mb-1">
           <strong><%= e.word %></strong>
           <% if e.definition.present? %> — <%= e.definition %><% end %>
         </p>
         <small class="text-muted">
-          <% display_language =
-            if e.language.respond_to?(:name)
-              e.language.name
-            elsif e.language.respond_to?(:code)
-              e.language.code
-            else
-              e.language
-            end %>
 
-        <% if display_language.present? %>
-          <span>Language: <%= display_language %></span> ·
-        <% end %>
-        <%= e.created_at&.strftime("%b %e, %Y %l:%M %p") %>
+          <% if display_language.present? %>
+            <span><%= display_language %></span> ·
+          <% end %>
+          <%= e.created_at&.strftime("%b %e, %Y %l:%M %p") %>
         </small>
-
       </div>
     </article>
   <% end %>
 <% else %>
   <div class="alert alert-secondary">No dictionary entries yet.</div>
+<% end %>
+
+<%= javascript_tag do %>
+  document.addEventListener('DOMContentLoaded', function() {
+    const chips = document.querySelectorAll('.chip');
+    
+    chips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        const currentlyActive = this.classList.contains('active');
+        
+        // Remove active class from all chips
+        chips.forEach(c => c.classList.remove('active'));
+        
+        let selectedLang = '';
+        
+        // If chip wasn't active, make it active and get its language code
+        if (!currentlyActive) {
+          this.classList.add('active');
+          selectedLang = this.dataset.langCode;
+        }
+        
+        // Filter dictionary entries by language
+        document.querySelectorAll('.post-card[data-lang]').forEach(card => {
+          if (!selectedLang || card.dataset.lang === selectedLang) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
 <% end %>
