@@ -34,7 +34,8 @@
               placeholder: "What's on your mind?", 
               class: "form-control mb-2", 
               rows: 3,
-              required: true %>
+              required: true,
+              maxlength: Post::MAX_CONTENT_LENGTH %>
           
           <div class="d-flex gap-2 align-items-center">
             <%= f.select :language_id, 
