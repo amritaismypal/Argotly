@@ -21,22 +21,25 @@ class MyPersonalDictsController < ApplicationController
       @word.errors.add(:language, "cannot be blank")
     end
     if @word.errors.empty? && @word.save
-      flash[:alert] = "Word added successfully"
-      redirect_to profile_path
+      flash[:dict_notice] = "Word added successfully"
     else
-      # Fallback for failed create – reuse index-style view
-      @user     = User.find(params[:user_id])
-      language_str =
-        @word.language.presence ||
-        params.dig(:my_personal_dict, :language) ||
-        params[:language]
+      flash[:dict_alert] = @word.errors.full_messages.first
 
-      @language = Language.find_by(name: language_str) || Language.find_by(code: language_str)
-      @personal_dict = MyPersonalDict.where(user_id: @user.id, language: language_str)
+      # # Fallback for failed create – reuse index-style view
+      # @user     = User.find(params[:user_id])
+      # language_str =
+      #   @word.language.presence ||
+      #   params.dig(:my_personal_dict, :language) ||
+      #   params[:language]
 
-      flash.now[:alert] = @word.errors.full_messages.first
-      render :index
+      # @language = Language.find_by(name: language_str) || Language.find_by(code: language_str)
+      # @personal_dict = MyPersonalDict.where(user_id: @user.id, language: language_str)
+
+      # flash.now[:alert] = @word.errors.full_messages.first
+      # render :index
     end
+    redirect_to profile_path
+
 
   end
 
@@ -47,28 +50,31 @@ class MyPersonalDictsController < ApplicationController
   def update
     @word = MyPersonalDict.find(params[:id])
     if @word.update(dict_update_params)
-      flash[:alert] = 'Word updated successfully'
-      redirect_to profile_path
+      flash[:dict_notice] = 'Word updated successfully'
     else
       flash.now[:alert] = @word.errors.full_messages.first
       render :edit
     end
+    redirect_to profile_path
+
   end
 
   def destroy
     @word = MyPersonalDict.find(params[:id])
-    user_id = @word.user_id
-    @word.destroy
-    flash[:alert] = 'Word deleted successfully'
-    redirect_to profile_path
+    # user_id = @word.user_id
+    if @word.destroy
+      flash[:alert] = 'Word deleted successfully'
+    else
+      flash[:dict_alert] = "could not delete word"
   end
-
+    redirect_to profile_path
+end
   def dict_params
-    params.require(:my_personal_dict).permit(:language, :word, :definition) #changed language_id to language
+    params.require(:my_personal_dict).permit(:language, :word, :definition) 
   end
   
   def dict_update_params
-    params.require(:my_personal_dict).permit(:definition)
+    params.require(:my_personal_dict).permit(:word, :definition)
   end
 
   def user
