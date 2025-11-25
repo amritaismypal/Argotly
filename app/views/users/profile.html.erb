@@ -34,7 +34,8 @@
               placeholder: "What's on your mind?", 
               class: "form-control mb-2", 
               rows: 3,
-              required: true %>
+              required: true,
+              maxlength: Post::MAX_CONTENT_LENGTH %>
           
           <div class="d-flex gap-2 align-items-center">
             <%= f.select :language_id, 
@@ -68,26 +69,79 @@
       <h3>My Dictionary</h3>
       <span class="badge badge-secondary"><%= @dictionaries.count %> entries</span>
     </div>
-    
-    <% if @dictionaries.any? %>
-      <div class="card">
-        <div class="list-group list-group-flush">
-          <% @dictionaries.group_by(&:language).each do |language_code, entries| %>
-            <div class="list-group-item">
-              <h6 class="mb-2"><%= language_code %></h6>
-              <small class="text-muted"><%= entries.count %> words</small>
+    <!--add new dictionary entry--!>
+    <article class="post-card mb-3">
+        <div class="post-body">
+          <h6 class="mb-2">Add a new word</h6>
+
+          <%= form_for :my_personal_dict, url: my_personal_dicts_path do |f| %>
+            <%= hidden_field_tag :user_id, @user.id %>
+
+            <div class="mb-2">
+            <%= f.label :language, "Language", class: "form-label mb-1" %>
+            <%= f.select :language,
+                  options_for_select(["English", "Spanish", "French"]),
+                  { prompt: "Select language" },
+                  { class: "form-select form-select-sm", required: true } %>
+            
             </div>
+
+            <div class="mb-2">
+              <%= f.label :word, "Word", class: "form-label mb-1" %>
+              <%= f.text_field :word, class: "form-control form-control-sm", required: true %>
+            </div>
+
+            <div class="mb-2">
+              <%= f.label :definition, "Definition", class: "form-label mb-1" %>
+              <%= f.text_field :definition, class: "form-control form-control-sm", rows: 2, required: true %>
+            </div>
+
+            <%= f.submit "Add", class: "btn btn-primary btn-sm mt-1" %>
           <% end %>
         </div>
+      </article>
+
+      <% if @dictionaries.any? %>
+        <div style="max-height: 400px; overflow-y: auto;">
+          <% @dictionaries.each do |entry| %>
+            <article class="post-card mb-2">
+              <div class="post-body">
+                <p class="mb-1">
+                  <strong><%= entry.word %></strong>
+                  <% if entry.definition.present? %> — <%= entry.definition %><% end %>
+                </p>
+                <small class="text-muted d-block mb-1">
+                  <% if entry.language.present? %>
+                    <span>Language:
+                      <%= entry.language %>
+                    </span> ·
+                  <% end %>
+                  <%= entry.created_at&.strftime("%b %e, %Y %l:%M %p") %>
+                </small>
+                <div class="d-flex gap-2">
+                  <%= link_to "Edit",
+                            edit_my_personal_dict_path(entry),
+                            class: "btn btn-outline-secondary btn-sm" %>
+                  <%= link_to "Delete",
+                            my_personal_dict_path(entry),
+                            method: :delete,
+                            data: { confirm: "Are you sure you want to delete this word?" },
+                            class: "btn btn-outline-danger btn-sm" %>
+                </div>
+              </div>
+          </article>
+        <% end %>
       </div>
-      <%= link_to 'View Full Dictionary', user_dictionary_path(@user), class: 'btn btn-outline-primary btn-block mt-2' %>
+      <%= link_to "View Full Dictionary",
+                  user_dictionary_path(@user),
+                  class: "btn btn-outline-primary btn-block mt-3" %>
     <% else %>
       <div class="alert alert-info">
-        <p class="mb-0">Your dictionary is empty.</p>
+        <p class="mb-0">Your dictionary is empty. Add your first word above!</p>
       </div>
     <% end %>
   </div>
-</div>
+        
 
 <style>
   .profile-header {

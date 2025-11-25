@@ -1,10 +1,11 @@
 # app/models/post.rb
 class Post < ActiveRecord::Base
+    MAX_CONTENT_LENGTH = 280
     belongs_to :user
     belongs_to :language
 
     validates :user, presence: true
-    validates :content, presence: true
+    validates :content, presence: true, length: { maximum: MAX_CONTENT_LENGTH}
 
     scope :search, ->(query) {
         if query.present?

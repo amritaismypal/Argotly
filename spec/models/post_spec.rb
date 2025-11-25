@@ -39,5 +39,25 @@ describe Post, type: :model do
       expect(post).not_to be_valid
       expect(post.errors[:content]).to include("can't be blank")
     end
+        
+    it 'is valid when content is at most MAX_CONTENT_LENGTH characters' do
+      post = Post.new(
+        user: valid_user,
+        language: valid_language,
+        content: "a" * Post::MAX_CONTENT_LENGTH
+      )
+      expect(post).to be_valid
+    end
+
+    it 'is invalid when content is longer than MAX_CONTENT_LENGTH characters' do
+      post = Post.new(
+        user: valid_user,
+        language: valid_language,
+        content: "a" * (Post::MAX_CONTENT_LENGTH + 1)
+      )
+      expect(post).not_to be_valid
+      expect(post.errors[:content]).to be_present
+    end
+
   end
 end
