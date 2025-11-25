@@ -14,6 +14,7 @@ class UsersController < ApplicationController
     @user = current_user
     @posts = @user.posts.order(created_at: :desc)
     @dictionaries = @user.my_personal_dicts
+                          .order(created_at: :desc)
   end
   
   #new for argotly (personal posts)

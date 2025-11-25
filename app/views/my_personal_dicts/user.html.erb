@@ -5,12 +5,14 @@
 <% content_for :title, page_title %>
 
 <h2 class="mb-3"><%= page_title %></h2>
+<% if mine %>
+  <div class="mb-3">
+    <%= link_to "Back to My Profile",
+                profile_path,
+                class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
 
-<div class="d-flex gap-2 mb-3">
-  <%= link_to "Personal Posts",
-              user_posts_path(user_id: @user.id),
-              class: "btn btn-outline-secondary" %>
-</div>
 
 <% if @entries.any? %>
   <% @entries.each do |e| %>
@@ -21,11 +23,21 @@
           <% if e.definition.present? %> — <%= e.definition %><% end %>
         </p>
         <small class="text-muted">
-          <% if e.language %>
-            <span>Language: <%= e.language.try(:name) || e.language.try(:code) || e.language.id %></span> ·
-          <% end %>
-          <%= e.created_at&.strftime("%b %e, %Y %l:%M %p") %>
+          <% display_language =
+            if e.language.respond_to?(:name)
+              e.language.name
+            elsif e.language.respond_to?(:code)
+              e.language.code
+            else
+              e.language
+            end %>
+
+        <% if display_language.present? %>
+          <span>Language: <%= display_language %></span> ·
+        <% end %>
+        <%= e.created_at&.strftime("%b %e, %Y %l:%M %p") %>
         </small>
+
       </div>
     </article>
   <% end %>

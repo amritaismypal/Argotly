@@ -4,7 +4,7 @@
   <% if defined?(current_user) && current_user %>
     <%= link_to "My Profile", profile_path, class: "btn btn-outline-secondary" %>
     <% else %>
-    <%= link_to "Sign in to view profile", users_path, class: "btn btn-outline-secondary" %>
+      <span class="text-muted">Sign in to view profile</span>
   <% end %>
 </div>
 
