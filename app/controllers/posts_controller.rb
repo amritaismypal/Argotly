@@ -75,6 +75,38 @@ class PostsController < ApplicationController
                .search(params[:query])
                .by_language(params[:language])
                .order(created_at: :desc)
+    # Determine whether to refresh news from APIs:
+    # - Refresh if news DB is empty
+    # - Refresh if latest refresh is older than 24 hours
+    last_article_time = NewsArticle.order(updated_at: :desc).limit(1).pluck(:updated_at).first
+    need_refresh = last_article_time.nil? || last_article_time < 24.hours.ago
+
+    if need_refresh
+      Rails.logger.info("News feed: refreshing articles (need_refresh=#{need_refresh})")
+      # Clean out old articles before refilling
+      NewsArticle.delete_all
+      aggregator = NewsApi::AggregatorService.new
+      # aggregator will persist results into DB and return final hash, but we don't rely on its return value here
+      begin
+        aggregator.fetch_top_by_language(count_per_lang: 3)
+      rescue => e
+        Rails.logger.error("News aggregator error: #{e.class} #{e.message}")
+      end
+    end
+
+    # Load news from DB (filter by query if provided)
+    @news_by_lang = {}
+    ['EN','ES','FR'].each do |lang|
+      scope = NewsArticle.where(language: lang)
+      if params[:news_query].present?
+        q = "%#{params[:news_query].downcase}%"
+        scope = scope.where('LOWER(title) LIKE ? OR LOWER(description) LIKE ?', q, q)
+      end
+      @news_by_lang[lang] = scope.order(published_at: :desc).limit(3).map do |na|
+        { title: na.title, description: na.description.to_s.truncate(300, separator: ' ', omission: '...'), url: na.url, language: na.language, source: na.source, published_at: na.published_at }
+      end
+    end
+
     render :index
   end
   
