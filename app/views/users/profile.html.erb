@@ -11,6 +11,19 @@
   </div>
 </div>
 
+<%= form_with url: profile_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
+  <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
+
+  <div id="language-chips" class="feed-toolbar mb-3">
+    <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
+    <% avail = defined?(@available_language_codes) ? @available_language_codes : @posts.map { |p| p.language&.code }.compact.uniq %>
+    <% languages.each do |name, code| %>
+      <% next unless avail.include?(code) %>
+      <span class="chip <%= 'active' if params[:language] == code %>" data-lang-code="<%= code %>"><%= name %></span>
+    <% end %>
+  </div>
+<% end %>
+
 <div class="row">
   <!-- Posts Section -->
   <div class="col-md-8">
@@ -101,6 +114,66 @@
 </style>
 
 <%= javascript_tag do %>
+  function addLanguageChipIfMissing(langCode, langName) {
+    const container = document.getElementById("language-chips");
+    if (!container) return;
+
+    // Check if chip already exists
+    if (container.querySelector(`.chip[data-lang-code="${langCode}"]`)) return;
+
+    const chip = document.createElement("span");
+    chip.classList.add("chip");
+    chip.dataset.langCode = langCode;
+    chip.textContent = langName;
+
+    // Define desired order
+    const desiredOrder = ["ES", "FR", "EN"];
+
+    // Find the correct position to insert
+    let inserted = false;
+    for (const code of desiredOrder) {
+      if (code === langCode) break; 
+      const existingChip = container.querySelector(`.chip[data-lang-code="${code}"]`);
+      if (existingChip) {
+        existingChip.after(chip);
+        inserted = true;
+      }
+    }
+
+    // If not inserted yet, append at the end
+    if (!inserted) container.prepend(chip);
+
+    // Attach click handler
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.chip[data-lang-code]').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById('language_field').value = langCode;
+      document.getElementById('feed_form').submit();
+    });
+  }
+
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const languageField = document.getElementById('language_field');
+    const form = document.getElementById('feed_form');
+    if (!languageField || !form) return;
+
+    document.querySelectorAll('.chip[data-lang-code]').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        // toggle active state: if already active, clear filter; otherwise set it
+        if (this.classList.contains('active')) {
+          this.classList.remove('active');
+          languageField.value = '';
+        } else {
+          document.querySelectorAll('.chip[data-lang-code]').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          languageField.value = this.getAttribute('data-lang-code');
+        }
+
+        form.submit();
+      });
+    });
+  });
   document.addEventListener('DOMContentLoaded', function() {
     // New Post Form Submission
     const newPostForm = document.getElementById('new-post-form');
@@ -135,7 +208,19 @@
           if (data.success) {
             // Clear the form
             newPostForm.reset();
+            // add chip
+            // Parse HTML to get language code
+            const temp = document.createElement('div');
+            temp.innerHTML = data.post_html;
+            const postEl = temp.firstElementChild;
+            const langCode = postEl.dataset.languageCode;
             
+            // Map code to name
+            const langMap = { "EN": "English", "ES": "Spanish", "FR": "French" };
+            const langName = langMap[langCode] || langCode;
+
+            // Add chip
+            addLanguageChipIfMissing(langCode, langName);
             // Add the new post to the top of the posts container
             const postsContainer = document.getElementById('posts-container');
             const tempDiv = document.createElement('div');
@@ -334,7 +419,16 @@
               
               setTimeout(() => {
                 postCard.remove();
-                
+                const lang = postCard.dataset.languageCode;
+
+                // Check if any remaining posts still use this language
+                const remaining = document.querySelectorAll(`.post-card[data-language-code="${lang}"]`);
+
+                // If none remain, remove the chip
+                if (remaining.length === 0) {
+                  const chip = document.querySelector(`.chip[data-lang-code="${lang}"]`);
+                  if (chip) chip.remove();
+                }
                 // Show success message
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-success alert-dismissible fade show';

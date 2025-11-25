@@ -12,7 +12,15 @@ class UsersController < ApplicationController
   # User's own profile page
   def profile
     @user = current_user
-    @posts = @user.posts.order(created_at: :desc)
+    if params[:language].present?
+      @posts = @user.posts.where(language_id: Language.find_by(code: params[:language])&.id).order(created_at: :desc)
+    else
+      @posts = @user.posts.order(created_at: :desc)
+    end
+    @available_language_codes = Post.where(user_id: @user.id)
+                                 .joins(:language)
+                                 .distinct
+                                 .pluck('languages.code')
     @dictionaries = @user.my_personal_dicts
   end
   
@@ -21,4 +29,38 @@ class UsersController < ApplicationController
     @users = User.all.order(created_at: :desc)
     render :index
   end
+
+  def create
+    @post = current_user.posts.build(post_params)
+
+    respond_to do |format|
+      if @post.save
+        post_html = render_to_string(
+          partial: 'posts/post_card',
+          locals: { post: @post, show_controls: true }
+        )
+
+        # Ensure we pass language info
+        language = @post.language
+
+        format.json do
+          render json: {
+            success: true,
+            post_html: post_html,
+            language_code: language&.code,
+            language_name: language&.name
+          }
+        end
+
+        format.html { redirect_to profile_path, notice: 'Post created.' }
+      else
+        format.json do
+          render json: { success: false, error: @post.errors.full_messages.to_sentence }, status: :unprocessable_entity
+        end
+
+        format.html { render :new }
+      end
+    end
+  end
+
 end
