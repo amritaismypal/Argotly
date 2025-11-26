@@ -2,7 +2,7 @@
   <header class="post-head d-flex align-items-center gap-2 mb-2">
     <div class="avatar"></div>
     <div class="meta d-flex flex-column flex-grow-1">
-      <strong><%= link_to post.user.name, user_path(post.user) %></strong>
+  <strong><%= link_to post.user.name, user_dictionary_path(post.user) %></strong>
       <% if post.created_at.present? %>
         <time class="date"><%= post.created_at.strftime("%B %d, %Y") %></time>
       <% end %>
@@ -37,7 +37,8 @@
         <%= f.text_area :content, 
             class: "form-control mb-2", 
             rows: 3,
-            required: true %>
+            required: true,
+            maxlength: Post::MAX_CONTENT_LENGTH %>
         
         <div class="d-flex gap-2 align-items-center">
           <%= f.select :language_id, 

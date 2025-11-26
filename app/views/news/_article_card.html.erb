@@ -1,0 +1,23 @@
+<div class="news-card post-card mb-3" data-article-url="<%= article[:url] %>">
+  <header class="post-head d-flex align-items-center gap-2 mb-2">
+    <div class="meta d-flex flex-column flex-grow-1">
+      <strong class="mb-1">
+        <a href="#" class="news-headline text-primary" 
+           data-toggle="modal" data-target="#newsModal" 
+           data-title="<%= h article[:title] %>" 
+           data-description="<%= h (article[:description] || '') %>" 
+           data-url="<%= h article[:url] %>">
+          <%= article[:title] %>
+        </a>
+      </strong>
+      <% if article[:source].present? || article[:published_at].present? %>
+        <div class="news-meta small text-muted">
+          <%= article[:source] %> - <%= article[:published_at]&.strftime('%b %d, %Y') %>
+        </div>
+      <% end %>
+      <div class="news-language text-dark" style="font-size: 0.9rem; font-weight: 500; margin-top: 0.25rem;">
+        <%= article[:lang] == 'EN' ? 'English' : (article[:lang] == 'ES' ? 'Spanish' : 'French') %>
+      </div>
+    </div>
+  </header>
+</div>

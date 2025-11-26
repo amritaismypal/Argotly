@@ -54,7 +54,7 @@
   border: 1px solid #ced4da;
   resize: none;
 }
-.avatar { width: 48px; height: 48px; border-radius: 999px; background: #e5e7eb; flex-shrink: 0; }
+.avatar { width: 48px; height: 48px; border-radius: 999px; background: #e5e7eb; flex-shrink: 0; margin-right: 10px;}
 .meta .date { color: #6b7280; font-size: .9rem; }
 .post-actions a { text-decoration: none; }
 .post-actions a:hover { text-decoration: underline; }

@@ -21,7 +21,7 @@ class UsersController < ApplicationController
                                  .joins(:language)
                                  .distinct
                                  .pluck('languages.code')
-    @dictionaries = @user.my_personal_dicts
+    @dictionaries = @user.my_personal_dicts.order(created_at: :desc)
   end
   
   #new for argotly (personal posts)

@@ -1,4 +1,6 @@
 class MyPersonalDict < ActiveRecord::Base
+	MAX_WORD_LENGTH = 50
+	MAX_DEFINITION_LENGTH = 200
 	belongs_to :user
 
     # how to validate: https://guides.rubyonrails.org/active_record_validations.html
@@ -7,8 +9,8 @@ class MyPersonalDict < ActiveRecord::Base
 	validates :word, presence: { message: 'cannot be blank' }
 	validates :definition, presence: { message: 'cannot be blank' }
 
-	validates :word, length: { maximum: 300, message: 'is too long' }
-	validates :definition, length: { maximum: 300, message: 'is too long' }
+	validates :word, length: { maximum: MAX_WORD_LENGTH, message: 'is too long' }
+	validates :definition, length: { maximum: MAX_DEFINITION_LENGTH, message: 'is too long' }
 
 	validates :word, uniqueness: { scope: [:user_id, :language], case_sensitive: false, message: 'already exists in personal dictionary' }
 	def standardize

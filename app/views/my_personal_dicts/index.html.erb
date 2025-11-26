@@ -10,17 +10,23 @@
     
     <%= f.hidden_field :language_id, value: @language.id %>
 
-	<div>
+	<div class="mb-2">
 		<%= f.label :word, 'Word' %>
-		<%= f.text_field :word %>
+		<%= f.text_field :word,class: "form-control", required:true, maxlength: MyPersonalDict::MAX_WORD_LENGTH %>
+		<small class="form-text text-muted">
+		Max <%= MyPersonalDict::MAX_WORD_LENGTH %> characters.
+		</small>
 	</div>
-	<div>
+	<div class="mb-2">
 		<%= f.label :definition, 'Definition' %>
-		<%= f.text_area :definition %>
+		<%= f.text_area :definition, class:"form-control",rows:3,required:true, maxlength: MyPersonalDict::MAX_DEFINITION_LENGTH %>
+		<small class="form-text text-muted">
+		Max <%= MyPersonalDict::MAX_DEFINITION_LENGTH %> characters.
+		</small>
 	</div>
-	<div>
-		<%= f.submit 'Add' %>
-	</div>
+	
+	<%= f.submit 'Add', class: "btn btn-primary" %>
+	
 <% end %>
 
 <h2>Your words</h2>
