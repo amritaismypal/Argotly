@@ -63,4 +63,24 @@ class UsersController < ApplicationController
     end
   end
 
+  def update
+    @user = current_user
+    if @user.update(user_params)
+      respond_to do |format|
+        format.html { redirect_to profile_path, notice: 'Language updated!' }
+        format.json { render json: { success: true } }
+      end
+    else
+      respond_to do |format|
+        format.html { render :edit }
+        format.json { render json: { success: false, errors: @user.errors.full_messages }, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  private
+
+  def user_params
+    params.require(:user).permit(:default_language)
+  end
 end

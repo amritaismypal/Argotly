@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_26_063313) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -48,10 +48,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
   end
 
   create_table "languages", force: :cascade do |t|
-    t.string "name"
-    t.string "code"
+    t.string "name", null: false
+    t.string "code", null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.index ["name"], name: "index_languages_on_name", unique: true
   end
 
   create_table "movies", force: :cascade do |t|
@@ -65,13 +66,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
 
   create_table "my_personal_dicts", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.string "language", null: false
+    t.integer "language_id", null: false
     t.string "word"
     t.text "definition"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.index ["user_id", "language", "word"], name: "index_my_personal_dicts_on_user_id_and_language_and_word", unique: true
-    t.index ["user_id", "language"], name: "index_my_personal_dicts_on_user_id_and_language"
+    t.index ["language_id"], name: "index_my_personal_dicts_on_language_id"
+    t.index ["user_id", "language_id", "word"], name: "index_my_personal_dicts_on_user_id_and_language_id_and_word", unique: true
+    t.index ["user_id", "language_id"], name: "index_my_personal_dicts_on_user_id_and_language_id"
+    t.index ["user_id"], name: "index_my_personal_dicts_on_user_id"
   end
 
   create_table "news_articles", force: :cascade do |t|
@@ -110,12 +113,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
     t.string "email"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.string "default_language", default: "English", null: false
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
+  add_foreign_key "my_personal_dicts", "languages"
   add_foreign_key "my_personal_dicts", "users"
   add_foreign_key "posts", "languages"
   add_foreign_key "posts", "users"

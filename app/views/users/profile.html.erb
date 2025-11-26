@@ -6,10 +6,17 @@
     <div>
       <h2 class="mb-1"><%= @user.name %></h2>
       <p class="text-muted mb-0">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+      <%= label_tag :language, "Default Language", class: "form-label mb-1" %>
+      <%= select_tag :language,
+            options_for_select(["English", "Spanish", "French"], @user.default_language),
+            class: "form-select form-select-sm",
+            id: "default-language-select"
+      %>
     </div>
+  
   </div>
+  
 </div>
-
 <%= form_with url: profile_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
   <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
 
@@ -593,5 +600,32 @@
     attachEditDeleteHandlers();
     attachDictEditHandlers();
 
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('default-language-select');
+    if (!select) return;
+
+    select.addEventListener('change', function() {
+      const selectedLanguage = this.value;
+
+      fetch('/profile', {
+        method: 'PATCH',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ user: { default_language: selectedLanguage } })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log('Language updated!');
+        } else {
+          console.error('Failed to update language');
+        }
+      })
+      .catch(error => console.error('Error:', error));
+    });
   });
 <% end %>

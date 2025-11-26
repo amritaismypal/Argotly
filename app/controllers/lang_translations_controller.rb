@@ -8,7 +8,13 @@ class LangTranslationsController < ApplicationController
     end
 
     original_post = @post.content
-    target_language = 'EN' # for now just hardcoding target language to English
+
+    lang_map = {
+      "English" => "EN",
+      "Spanish" => "ES",
+      "French"  => "FR"
+    }
+    target_language = lang_map[current_user.default_language]
 
     begin
       translated_text = GoogleTranslateService.translate(original_post, target_language)
