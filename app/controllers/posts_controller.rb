@@ -83,10 +83,10 @@ class PostsController < ApplicationController
 
     if need_refresh
       Rails.logger.info("News feed: refreshing articles (need_refresh=#{need_refresh})")
-      # Clean out old articles before refilling
-      NewsArticle.delete_all
+      # Do NOT delete existing articles. AggregatorService will upsert by URL so
+      # historical articles remain in the DB. Run the aggregator to fetch and
+      # persist any new articles.
       aggregator = NewsApi::AggregatorService.new
-      # aggregator will persist results into DB and return final hash, but we don't rely on its return value here
       begin
         aggregator.fetch_top_by_language(count_per_lang: 3)
       rescue => e
@@ -95,17 +95,16 @@ class PostsController < ApplicationController
     end
 
     # Load news from DB (filter by query if provided)
-    @news_by_lang = {}
-    ['EN','ES','FR'].each do |lang|
-      scope = NewsArticle.where(language: lang)
-      if params[:news_query].present?
-        q = "%#{params[:news_query].downcase}%"
-        scope = scope.where('LOWER(title) LIKE ? OR LOWER(description) LIKE ?', q, q)
-      end
-      @news_by_lang[lang] = scope.order(published_at: :desc).limit(3).map do |na|
-        { title: na.title, description: na.description.to_s.truncate(300, separator: ' ', omission: '...'), url: na.url, language: na.language, source: na.source, published_at: na.published_at }
-      end
+    # Load ALL articles to preserve comment history, ordered by published_at descending
+    @news_articles = NewsArticle.all
+    if params[:news_query].present?
+      q = "%#{params[:news_query].downcase}%"
+      @news_articles = @news_articles.where('LOWER(title) LIKE ? OR LOWER(description) LIKE ?', q, q)
     end
+    if params[:language].present?
+      @news_articles = @news_articles.where(language: params[:language])
+    end
+    @news_articles = @news_articles.order(published_at: :desc).includes(:news_comments)
 
     render :index
   end

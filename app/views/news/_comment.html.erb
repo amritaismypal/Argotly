@@ -1,0 +1,38 @@
+<div class="news-comment" id="news-comment-<%= comment.id %>" style="margin-left: <%= comment.parent_id ? 20 : 0 %>px; margin-top: 8px;">
+  <div class="small text-muted"><strong><%= comment.user.email %></strong> - <%= comment.created_at.strftime('%b %d, %Y %H:%M') %></div>
+  
+  <% if comment.deleted_at.present? %>
+    <div class="news-comment-body text-muted italic">[This comment has been deleted]</div>
+  <% else %>
+    <div class="news-comment-body"><%= simple_format(h comment.content) %></div>
+
+    <div class="news-comment-actions small mt-1">
+      <% if current_user && current_user.id == comment.user_id %>
+        <a href="#" class="edit-comment-link" data-comment-id="<%= comment.id %>">Edit</a>
+        <span class="mx-1">|</span>
+        <a href="#" class="delete-comment-link" data-comment-id="<%= comment.id %>">Delete</a>
+        <span class="mx-1">|</span>
+      <% end %>
+      <a href="#" class="reply-link" data-comment-id="<%= comment.id %>">Reply</a>
+    </div>
+
+    <div class="news-comment-edit-form" id="edit-form-<%= comment.id %>" style="display: none; margin-top: 8px;">
+      <form class="edit-comment-form" data-comment-id="<%= comment.id %>">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+        <div class="form-group">
+          <textarea name="news_comment[content]" class="form-control" rows="2"><%= comment.content %></textarea>
+        </div>
+        <div class="mt-1">
+          <input type="submit" class="btn btn-sm btn-primary" value="Save">
+          <button type="button" class="btn btn-sm btn-secondary cancel-edit-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  <% end %>
+
+  <div class="news-replies">
+    <% comment.replies.order(created_at: :asc).each do |reply| %>
+      <%= render partial: 'news/comment', locals: { comment: reply } %>
+    <% end %>
+  </div>
+</div>

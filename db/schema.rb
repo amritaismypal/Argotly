@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_25_215822) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -86,6 +86,20 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
     t.index ["language"], name: "index_news_articles_on_language"
   end
 
+  create_table "news_comments", force: :cascade do |t|
+    t.integer "news_article_id", null: false
+    t.integer "user_id", null: false
+    t.text "content"
+    t.integer "parent_id"
+    t.datetime "deleted_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_news_comments_on_deleted_at"
+    t.index ["news_article_id"], name: "index_news_comments_on_news_article_id"
+    t.index ["parent_id"], name: "index_news_comments_on_parent_id"
+    t.index ["user_id"], name: "index_news_comments_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "language_id", null: false
@@ -117,6 +131,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_000000) do
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "my_personal_dicts", "users"
+  add_foreign_key "news_comments", "news_articles"
+  add_foreign_key "news_comments", "news_comments", column: "parent_id"
+  add_foreign_key "news_comments", "users"
   add_foreign_key "posts", "languages"
   add_foreign_key "posts", "users"
   add_foreign_key "user_languages", "languages"

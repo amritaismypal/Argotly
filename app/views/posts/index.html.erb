@@ -25,7 +25,7 @@
       <% end %>
     </div>
 
-    <div id="posts-container">
+    <div id="posts-container" class="scroll-column" data-max-items="9" style="overflow:auto; max-height: calc(9 * 90px);">
       <% @posts.each do |post| %>
         <%= render partial: 'post_card', locals: { post: post } %>
       <% end %>
@@ -43,10 +43,9 @@
       <% end %>
     </div>
 
-    <div id="news-container">
-      <% all_articles = (['EN','ES','FR'].flat_map { |lang| (@news_by_lang[lang] || []).map { |a| a.merge(lang: lang) } }) %>
-      <% all_articles.each do |article| %>
-        <div class="news-article-wrapper" data-article-lang="<%= article[:lang] %>">
+    <div id="news-container" class="scroll-column" data-max-items="9" style="overflow:auto; max-height: calc(9 * 110px);">
+      <% @news_articles.each do |article| %>
+        <div class="news-article-wrapper" data-article-lang="<%= article.language %>">
           <%= render partial: 'news/article_card', locals: { article: article } %>
         </div>
       <% end %>
@@ -72,8 +71,6 @@
     </div>
   </div>
 </div>
-
-
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
@@ -310,5 +307,291 @@
     }
 
     attachEditDeleteHandlers();
+
+    // Autoscroll logic for columns (posts and news)
+    function setupAutoScrollFor(selector) {
+      const container = document.querySelector(selector);
+      if (!container) return;
+      const maxItems = parseInt(container.dataset.maxItems || '9', 10);
+
+      function ensureMaxItems() {
+        const items = container.children;
+        if (items.length <= maxItems) return false;
+        return true;
+      }
+
+      // If there are more items than max, enable autoscroll within this container
+      if (ensureMaxItems()) {
+        let scrollPos = 0;
+        const itemHeight = Math.max(50, Math.floor(container.scrollHeight / container.children.length));
+        const visibleHeight = container.clientHeight;
+        const maxScrollTop = container.scrollHeight - visibleHeight;
+        let direction = 1; // 1 down, -1 up
+
+        const step = Math.max(1, Math.floor(itemHeight / 6));
+        const interval = 2000; // pause between scroll steps
+
+        setInterval(() => {
+          if (maxScrollTop <= 0) return;
+          scrollPos += direction * step;
+          if (scrollPos >= maxScrollTop) { scrollPos = maxScrollTop; direction = -1; }
+          if (scrollPos <= 0) { scrollPos = 0; direction = 1; }
+          container.scrollTo({ top: scrollPos, behavior: 'smooth' });
+        }, interval);
+      }
+    }
+
+    setupAutoScrollFor('#posts-container');
+    setupAutoScrollFor('#news-container');
+
+    // News comment handlers
+    function setupCommentHandlers() {
+      // Remove all existing listeners first to prevent duplicates
+      document.querySelectorAll('.news-comment-create-form').forEach(form => {
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+      });
+
+      // Comment form submission
+      document.querySelectorAll('.news-comment-create-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const url = this.action;
+          const formData = new FormData(this);
+          const submitBtn = this.querySelector('input[type="submit"]');
+          const textarea = this.querySelector('textarea');
+          
+          // Disable submit button to prevent double submission
+          submitBtn.disabled = true;
+          submitBtn.value = 'Posting...';
+
+          fetch(url, {
+            method: 'POST',
+            headers: { 
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            },
+            body: formData
+          })
+          .then(res => res.json())
+          .then(data => {
+            console.log('Response data:', data); // Debug log
+            
+            if (!data.success) {
+              console.error('Server error:', data);
+              if (data.errors && Array.isArray(data.errors)) {
+                alert(data.errors.join(', '));
+              } else {
+                alert('Failed to post comment.');
+              }
+              return;
+            }
+
+            if (!data.html) {
+              console.error('No HTML in response');
+              alert('Failed to render comment.');
+              return;
+            }
+
+            const parentId = formData.get('news_comment[parent_id]');
+            
+            if (parentId && parentId.trim() !== '') {
+              const parentComment = document.getElementById('news-comment-' + parentId);
+              if (parentComment) {
+                const repliesContainer = parentComment.querySelector('.news-replies');
+                if (repliesContainer) {
+                  const temp = document.createElement('div'); 
+                  temp.innerHTML = data.html;
+                  repliesContainer.appendChild(temp.firstElementChild);
+                } else {
+                  console.error('Could not find replies container for parent comment');
+                }
+              } else {
+                console.error('Could not find parent comment with ID:', parentId);
+              }
+            } else {
+              // This is a top-level comment - append to existing comments
+              const container = this.closest('.news-comments').querySelector('.existing-comments');
+              if (container) {
+                const temp = document.createElement('div'); 
+                temp.innerHTML = data.html;
+                container.appendChild(temp.firstElementChild);
+              } else {
+                console.error('Could not find existing-comments container');
+              }
+            }
+            
+            // Clear the form
+            textarea.value = '';
+            this.querySelector('.parent-id-field').value = '';
+            
+            // Re-attach handlers to new comments
+            setupCommentHandlers();
+          })
+          .catch(err => {
+            console.error('Comment error', err);
+            alert('Failed to post comment. Please try again.');
+          })
+          .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.value = 'Comment';
+          });
+        });
+      });
+
+      // Reply link - clone to remove old listeners
+      document.querySelectorAll('.reply-link').forEach(link => {
+        const newLink = link.cloneNode(true);
+        link.parentNode.replaceChild(newLink, link);
+      });
+      
+      document.querySelectorAll('.reply-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const commentId = this.dataset.commentId;
+          const commentBlock = document.getElementById('news-comment-' + commentId);
+          if (!commentBlock) return;
+          const form = commentBlock.closest('.news-comments').querySelector('.news-comment-create-form');
+          if (!form) return;
+          form.querySelector('.parent-id-field').value = commentId;
+          form.querySelector('textarea').focus();
+        });
+      });
+
+      // Edit comment link
+      document.querySelectorAll('.edit-comment-link').forEach(link => {
+        const newLink = link.cloneNode(true);
+        link.parentNode.replaceChild(newLink, link);
+      });
+      
+      document.querySelectorAll('.edit-comment-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const commentId = this.dataset.commentId;
+          const editForm = document.getElementById('edit-form-' + commentId);
+          if (editForm) editForm.style.display = 'block';
+        });
+      });
+
+      // Cancel edit button
+      document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+      });
+      
+      document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const editForm = this.closest('.news-comment-edit-form');
+          if (editForm) editForm.style.display = 'none';
+        });
+      });
+
+      // Edit form submission
+      document.querySelectorAll('.edit-comment-form').forEach(form => {
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+      });
+      
+      document.querySelectorAll('.edit-comment-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const commentId = this.dataset.commentId;
+          const articleCard = this.closest('.news-card');
+          const articleId = articleCard ? articleCard.dataset.articleId : null;
+          if (!articleId) {
+            alert('Could not determine article ID');
+            return;
+          }
+          const url = `/news_articles/${articleId}/news_comments/${commentId}`;
+          const formData = new FormData(this);
+          const submitBtn = this.querySelector('input[type="submit"]');
+          submitBtn.disabled = true;
+          submitBtn.value = 'Saving...';
+
+          fetch(url, {
+            method: 'PATCH',
+            headers: { 
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            },
+            body: formData
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              const body = document.getElementById('news-comment-' + commentId).querySelector('.news-comment-body');
+              if (body) body.textContent = data.content;
+              document.getElementById('edit-form-' + commentId).style.display = 'none';
+            } else {
+              alert(data.errors.join(', '));
+            }
+          })
+          .catch(err => {
+            console.error('Edit error', err);
+            alert('Failed to edit comment. Please try again.');
+          })
+          .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.value = 'Save';
+          });
+        });
+      });
+
+      // Delete comment link
+      document.querySelectorAll('.delete-comment-link').forEach(link => {
+        const newLink = link.cloneNode(true);
+        link.parentNode.replaceChild(newLink, link);
+      });
+      
+      document.querySelectorAll('.delete-comment-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          if (!confirm('Delete this comment?')) return;
+          const commentId = this.dataset.commentId;
+          const articleCard = this.closest('.news-card');
+          const articleId = articleCard ? articleCard.dataset.articleId : null;
+          if (!articleId) {
+            alert('Could not determine article ID');
+            return;
+          }
+          const url = `/news_articles/${articleId}/news_comments/${commentId}`;
+          
+          fetch(url, {
+            method: 'DELETE',
+            headers: { 
+              'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            }
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              const commentBlock = document.getElementById('news-comment-' + commentId);
+              if (commentBlock) {
+                const body = commentBlock.querySelector('.news-comment-body');
+                const actions = commentBlock.querySelector('.news-comment-actions');
+                const editForm = commentBlock.querySelector('.news-comment-edit-form');
+                if (body) {
+                  body.className = 'news-comment-body text-muted italic';
+                  body.textContent = '[This comment has been deleted]';
+                }
+                if (actions) actions.style.display = 'none';
+                if (editForm) editForm.style.display = 'none';
+              }
+            } else {
+              alert(data.error || 'Failed to delete comment');
+            }
+          })
+          .catch(err => {
+            console.error('Delete error', err);
+            alert('Failed to delete comment. Please try again.');
+          });
+        });
+      });
+    }
+
+    // Initialize comment handlers on page load
+    setupCommentHandlers();
   });
 <% end %>
