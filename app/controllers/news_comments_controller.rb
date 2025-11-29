@@ -12,7 +12,7 @@ class NewsCommentsController < ApplicationController
       if @comment.save
         format.html { redirect_to feed_path(anchor: "news-article-#{@article.id}"), notice: 'Comment posted' }
         format.json { 
-          html = render_to_string(partial: 'news/comment', locals: { comment: @comment })
+          html = render_to_string(partial: 'news/comment', locals: { comment: @comment }, formats: [:html])
           render json: { success: true, html: html } 
         }
       else
