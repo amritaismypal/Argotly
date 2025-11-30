@@ -216,12 +216,36 @@
           link.addEventListener('click', handler);
         }
       });
+
+      // Handle dropdown-based translation
+      document.querySelectorAll('.translate-dropdown select').forEach(select => {
+        if (!handlerRegistry.has(select)) {
+          const handler = function(e) {
+            const selectedLang = this.value;
+            if (selectedLang) {
+              const btn = this.parentElement.querySelector('.translate-to-target-btn');
+              btn.style.display = 'inline-block';
+            }
+          };
+          handlerRegistry.set(select, handler);
+          select.addEventListener('change', handler);
+        }
+      });
+
+      document.querySelectorAll('.translate-to-target-btn').forEach(btn => {
+        if (!handlerRegistry.has(btn)) {
+          const handler = handleTranslateToTarget.bind(btn);
+          handlerRegistry.set(btn, handler);
+          btn.addEventListener('click', handler);
+        }
+      });
     }
 
     function handleTranslation(e) {
       e.preventDefault();
       const postId = this.dataset.postId;
-      const resultDiv = this.parentElement.querySelector('.translation-result');
+      const postCard = this.closest('.post-card');
+      const resultDiv = postCard.querySelector('.translation-result');
       if (!resultDiv) return;
       resultDiv.style.display = 'block';
       resultDiv.textContent = 'Translating...';
@@ -232,6 +256,49 @@
           'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
           'Content-Type': 'application/json'
         }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          if (data.is_default_language) {
+            resultDiv.textContent = 'Post is in your default language. Use dropdown to translate.';
+          } else {
+            resultDiv.textContent = data.translated_text;
+          }
+        } else {
+          resultDiv.textContent = (data.error || 'Translation Failed: Error occurred during translation');
+        }
+      })
+      .catch(error => {
+        resultDiv.textContent = 'Translation Failed: Error occurred during translation';
+        console.error('Translation error:', error);
+      });
+    }
+
+    function handleTranslateToTarget(e) {
+      e.preventDefault();
+      const postId = this.dataset.postId;
+      const select = this.parentElement.querySelector('select');
+      const targetLanguage = select.value;
+
+      if (!targetLanguage) {
+        alert('Please select a target language');
+        return;
+      }
+
+      const postCard = this.closest('.post-card');
+      const resultDiv = postCard.querySelector('.translation-result');
+      if (!resultDiv) return;
+      resultDiv.style.display = 'block';
+      resultDiv.textContent = 'Translating...';
+
+      fetch(`/translate/${postId}/to_target`, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ target_language: targetLanguage })
       })
       .then(response => response.json())
       .then(data => {

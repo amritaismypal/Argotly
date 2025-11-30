@@ -55,7 +55,30 @@
   </div>
 
   <nav class="post-actions">
-    <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
+    <% if logged_in? && post.language.present? %>
+      <% user_default_language = current_user.default_language %>
+      <% post_language_name = post.language.name %>
+      
+      <% if post_language_name == user_default_language %>
+        <!-- Post is in user's default language - show "Translate To" with dropdown -->
+        <div class="translate-dropdown me-3">
+          <label for="target-lang-<%= post.id %>" style="margin-right: 5px;">Translate To:</label>
+          <select id="target-lang-<%= post.id %>" class="form-select form-select-sm d-inline-block" style="width: auto; display: inline-block;">
+            <option value="">Select language...</option>
+            <% Language.where.not(name: user_default_language).order(:name).each do |lang| %>
+              <option value="<%= lang.name %>"><%= lang.name %></option>
+            <% end %>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary translate-to-target-btn ms-2" data-post-id="<%= post.id %>" style="display: none;">Translate</button>
+        </div>
+      <% else %>
+        <!-- Post is NOT in user's default language - show simple "Translate" button -->
+        <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate to <%= user_default_language %></a>
+      <% end %>
+    <% else %>
+      <!-- Fallback for not logged in or no language -->
+      <a href="#" class="translate me-3" data-post-id="<%= post.id %>">Translate</a>
+    <% end %>
     <div class="translation-result" style="display: none;"></div>
   </nav>
 </article>

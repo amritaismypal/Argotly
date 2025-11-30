@@ -19,7 +19,30 @@
   </div>
 
   <nav class="post-actions mb-3">
-    <a href="#" class="translate me-3" data-post-id="<%= @post.id %>">Translate</a>
+    <% if logged_in? && @post.language.present? %>
+      <% user_default_language = current_user.default_language %>
+      <% post_language_name = @post.language.name %>
+      
+      <% if post_language_name == user_default_language %>
+        <!-- Post is in user's default language - show "Translate To" with dropdown -->
+        <div class="translate-dropdown">
+          <label for="target-lang-<%= @post.id %>" style="margin-right: 5px;">Translate To:</label>
+          <select id="target-lang-<%= @post.id %>" class="form-select form-select-sm d-inline-block" style="width: auto; display: inline-block;">
+            <option value="">Select language...</option>
+            <% Language.where.not(name: user_default_language).order(:name).each do |lang| %>
+              <option value="<%= lang.name %>"><%= lang.name %></option>
+            <% end %>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary translate-to-target-btn ms-2" data-post-id="<%= @post.id %>" style="display: none;">Translate</button>
+        </div>
+      <% else %>
+        <!-- Post is NOT in user's default language - show simple "Translate" button -->
+        <a href="#" class="translate me-3" data-post-id="<%= @post.id %>">Translate to <%= user_default_language %></a>
+      <% end %>
+    <% else %>
+      <!-- Fallback for not logged in or no language -->
+      <a href="#" class="translate me-3" data-post-id="<%= @post.id %>">Translate</a>
+    <% end %>
     <div class="translation-result" style="display: none;"></div>
   </nav>
 
@@ -40,13 +63,17 @@
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
+    const resultDiv = document.querySelector('.translation-result');
     const translateLink = document.querySelector('.translate');
+    const selectElement = document.querySelector('.translate-dropdown select');
+    const translateBtn = document.querySelector('.translate-to-target-btn');
+
+    // Handle simple translate link
     if (translateLink) {
       translateLink.addEventListener('click', function(e) {
         e.preventDefault();
         
         const postId = this.dataset.postId;
-        const resultDiv = document.querySelector('.translation-result');
         
         resultDiv.style.display = 'block';
         resultDiv.textContent = 'Translating...';
@@ -57,6 +84,61 @@
             'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
             'Content-Type': 'application/json'
           }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            if (data.is_default_language) {
+              resultDiv.textContent = 'Post is in your default language. Use dropdown to translate.';
+            } else {
+              resultDiv.textContent = data.translated_text;
+            }
+          } else {
+            resultDiv.textContent = (data.error || 'Unknown error');
+          }
+        })
+        .catch(error => {
+          resultDiv.textContent = 'Error occurred during translation';
+          console.error('Translation error:', error);
+        });
+      });
+    }
+
+    // Handle dropdown selection
+    if (selectElement) {
+      selectElement.addEventListener('change', function(e) {
+        const selectedLang = this.value;
+        if (selectedLang) {
+          translateBtn.style.display = 'inline-block';
+        } else {
+          translateBtn.style.display = 'none';
+        }
+      });
+    }
+
+    // Handle translate to target button
+    if (translateBtn) {
+      translateBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const targetLanguage = selectElement.value;
+        if (!targetLanguage) {
+          alert('Please select a target language');
+          return;
+        }
+
+        const postId = this.dataset.postId;
+        
+        resultDiv.style.display = 'block';
+        resultDiv.textContent = 'Translating...';
+
+        fetch(`/translate/${postId}/to_target`, {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ target_language: targetLanguage })
         })
         .then(response => response.json())
         .then(data => {
