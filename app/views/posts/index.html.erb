@@ -316,7 +316,139 @@
 
     attachTranslationHandlers();
 
-    // Edit/Delete handlers
+    // Listen for default language changes and update translation UI
+    window.addEventListener('defaultLanguageChanged', function(event) {
+      const newDefaultLanguage = event.detail.newLanguage;
+      updateAllPostTranslationUI(newDefaultLanguage);
+    });
+
+    function updateAllPostTranslationUI(newDefaultLanguage) {
+      document.querySelectorAll('.post-card').forEach(postCard => {
+        const postLanguageCode = postCard.dataset.languageCode;
+        const postLanguageName = getLanguageNameByCode(postLanguageCode);
+        
+        // Get the current nav element
+        const navElement = postCard.querySelector('.post-actions');
+        if (!navElement) return;
+
+        // Determine if we need to show simple translate or dropdown
+        if (postLanguageName === newDefaultLanguage) {
+          // Post is in user's new default language - show dropdown
+          renderDropdownUI(navElement, postCard, newDefaultLanguage);
+        } else {
+          // Post is NOT in user's new default language - show simple translate link
+          renderSimpleTranslateUI(navElement, postCard, newDefaultLanguage);
+        }
+      });
+    }
+
+    function getLanguageNameByCode(code) {
+      const languageMap = {
+        'EN': 'English',
+        'ES': 'Spanish',
+        'FR': 'French'
+      };
+      return languageMap[code] || null;
+    }
+
+    function renderSimpleTranslateUI(navElement, postCard, defaultLanguage) {
+      // Clear the nav-actions content
+      navElement.innerHTML = '';
+      
+      // Create the translate link
+      const translateLink = document.createElement('a');
+      translateLink.href = '#';
+      translateLink.className = 'translate me-3';
+      translateLink.dataset.postId = postCard.dataset.postId;
+      translateLink.textContent = `Translate to ${defaultLanguage}`;
+      
+      // Create result div
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'translation-result';
+      resultDiv.style.display = 'none';
+      
+      navElement.appendChild(translateLink);
+      navElement.appendChild(resultDiv);
+      
+      // Re-attach handlers
+      attachTranslationHandlers();
+    }
+
+    function renderDropdownUI(navElement, postCard, defaultLanguage) {
+      // Clear the nav-actions content
+      navElement.innerHTML = '';
+      
+      // Create the dropdown div
+      const dropdownDiv = document.createElement('div');
+      dropdownDiv.className = 'translate-dropdown me-3';
+      
+      // Create label
+      const label = document.createElement('label');
+      label.htmlFor = `target-lang-${postCard.dataset.postId}`;
+      label.style.marginRight = '5px';
+      label.textContent = 'Translate To:';
+      
+      // Create select
+      const select = document.createElement('select');
+      select.id = `target-lang-${postCard.dataset.postId}`;
+      select.className = 'form-select form-select-sm d-inline-block';
+      select.style.width = 'auto';
+      select.style.display = 'inline-block';
+      
+      // Add default option
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = 'Select language...';
+      select.appendChild(defaultOption);
+      
+      // Add language options (all except the current default)
+      fetch('/available-languages', {
+        method: 'GET',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.languages) {
+          data.languages.forEach(lang => {
+            if (lang.name !== defaultLanguage) {
+              const option = document.createElement('option');
+              option.value = lang.name;
+              option.textContent = lang.name;
+              select.appendChild(option);
+            }
+          });
+        }
+      })
+      .catch(error => console.error('Error fetching languages:', error));
+      
+      // Create button
+      const button = document.createElement('button');
+      button.className = 'btn btn-sm btn-outline-secondary translate-to-target-btn ms-2';
+      button.dataset.postId = postCard.dataset.postId;
+      button.style.display = 'none';
+      button.textContent = 'Translate';
+      
+      // Build the dropdown div
+      dropdownDiv.appendChild(label);
+      dropdownDiv.appendChild(select);
+      dropdownDiv.appendChild(button);
+      
+      // Create result div
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'translation-result';
+      resultDiv.style.display = 'none';
+      
+      navElement.appendChild(dropdownDiv);
+      navElement.appendChild(resultDiv);
+      
+      // Re-attach handlers
+      attachTranslationHandlers();
+    }
+
+    attachTranslationHandlers();
     function attachEditDeleteHandlers() {
       document.querySelectorAll('.edit-post-btn').forEach(btn => {
         if (!handlerRegistry.has(btn)) {

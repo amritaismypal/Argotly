@@ -7,6 +7,7 @@ Rottenpotatoes::Application.routes.draw do
 
   post '/translate/:post_id', to: 'lang_translations#translate', as: 'translate_post'
   post '/translate/:post_id/to_target', to: 'lang_translations#translate_to_target', as: 'translate_post_to_target'
+  get '/available-languages', to: 'languages#available', as: 'available_languages'
 
   #  #new for argotly (feed)
   get "/feed", to: "posts#feed", as: :feed
