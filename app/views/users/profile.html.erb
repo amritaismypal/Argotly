@@ -184,7 +184,9 @@
 
       <% if @dictionaries.any? %>
   <div style="max-height: 400px; overflow-y: auto;">
-    <% @dictionaries.each do |entry| %>
+    <% lang_map = { "EN" => "English", "ES" => "Spanish", "FR" => "French" } %>
+    <% db_langs = params[:languages].map { |code| lang_map[code] } if params[:languages].present? %>
+    <% @dictionaries.yield_self { |ds| params[:languages].present? ? ds.where(language: db_langs) : ds } .each do |entry| %>
       <article class="post-card mb-2 dict-card">
         <div class="post-body">
           <!-- DISPLAY MODE -->
@@ -266,27 +268,6 @@
 
 <%= javascript_tag do %>
   document.addEventListener('DOMContentLoaded', function() {
-    const languageField = document.getElementById('language_field');
-    const form = document.getElementById('feed_form');
-    if (!languageField || !form) return;
-
-    document.querySelectorAll('.chip[data-lang-code]').forEach(function(chip) {
-      chip.addEventListener('click', function() {
-        // toggle active state: if already active, clear filter; otherwise set it
-        if (this.classList.contains('active')) {
-          this.classList.remove('active');
-          languageField.value = '';
-        } else {
-          document.querySelectorAll('.chip[data-lang-code]').forEach(c => c.classList.remove('active'));
-          this.classList.add('active');
-          languageField.value = this.getAttribute('data-lang-code');
-        }
-
-        form.submit();
-      });
-    });
-  });
-  document.addEventListener('DOMContentLoaded', function() {
     // New Post Form Submission
     const newPostForm = document.getElementById('new-post-form');
     if (newPostForm) {
@@ -321,6 +302,12 @@
             // Clear the form
             newPostForm.reset();
             
+            // Add the new post to the top of the posts container
+            const postsContainer = document.getElementById('posts-container');
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = data.post_html;
+            postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
+            window.location.reload();
             // Re-attach handlers to the new post
             attachTranslationHandlers();
             attachEditDeleteHandlers();
@@ -456,7 +443,7 @@
               // Hide edit form, show content
               postCard.querySelector('.post-edit-form').style.display = 'none';
               postContent.style.display = 'block';
-              
+              window.location.reload();
               // Show success message briefly
               const tempAlert = document.createElement('div');
               tempAlert.className = 'alert alert-success alert-dismissible fade show';
@@ -486,10 +473,6 @@
         btn.addEventListener('click', function(e) {
           e.preventDefault();
           
-          if (!confirm('Are you sure you want to delete this post?')) {
-            return;
-          }
-          
           const postId = this.dataset.postId;
           const postCard = this.closest('.post-card');
           
@@ -514,16 +497,7 @@
               
               setTimeout(() => {
                 postCard.remove();
-                const lang = postCard.dataset.languageCode;
 
-                // Check if any remaining posts still use this language
-                const remaining = document.querySelectorAll(`.post-card[data-language-code="${lang}"]`);
-
-                // If none remain, remove the chip
-                if (remaining.length === 0) {
-                  const chip = document.querySelector(`.chip[data-lang-code="${lang}"]`);
-                  if (chip) chip.remove();
-                }
                 // Show success message
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-success alert-dismissible fade show';
