@@ -20,16 +20,56 @@
 <%= form_with url: profile_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
   <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
 
-  <div id="language-chips" class="feed-toolbar mb-3">
-    <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
-    <% avail = defined?(@available_language_codes) ? @available_language_codes : @posts.map { |p| p.language&.code }.compact.uniq %>
-    <% languages.each do |name, code| %>
-      <% next unless avail.include?(code) %>
-      <span class="chip <%= 'active' if params[:language] == code %>" data-lang-code="<%= code %>"><%= name %></span>
-    <% end %>
+  <div class="mb-3 position-relative" style="width: 240px;">
+    <button 
+      type="button" 
+      id="languageDropdownButton" 
+      class="form-select d-flex justify-content-between align-items-center"
+      style="cursor: pointer;">
+      Filter by Languages
+    </button>
+
+    <!-- Hidden dropdown -->
+    <div 
+      id="languageDropdownMenu" 
+      class="border rounded mt-1 p-2 bg-white" 
+      style="display:none; max-height: 180px; overflow-y: auto; position: absolute; width: 100%; z-index: 1000;">
+
+      <% [["English", "EN"], ["Spanish", "ES"], ["French", "FR"]].sort_by { |name, code| name }.each do |name, code| %>
+        <label class="d-flex align-items-center mb-1">
+          <%= check_box_tag "languages[]", code,
+                Array(params[:languages]).include?(code),
+                class: "form-check-input me-2 language-checkbox" %>
+
+          <span class="language-label-text" style="padding-left: 16px;"><%= name %></span>
+        </label>
+      <% end %>
+    </div>
   </div>
 <% end %>
+<style>
+  /* Fix Bootstrap indent inside dropdown */
+  #languageDropdownMenu .form-check {
+    padding-left: 0 !important;
+  }
 
+  #languageDropdownMenu .form-check-input {
+    margin-left: 0 !important;
+  }
+</style>
+<script>
+  const btn = document.getElementById("languageDropdownButton");
+  const menu = document.getElementById("languageDropdownMenu");
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+  });
+
+  document.addEventListener("click", () => {
+    menu.style.display = "none";
+  });
+</script>
 <div class="row">
   <!-- Posts Section -->
   <div class="col-md-8">
@@ -225,45 +265,6 @@
 </style>
 
 <%= javascript_tag do %>
-  function addLanguageChipIfMissing(langCode, langName) {
-    const container = document.getElementById("language-chips");
-    if (!container) return;
-
-    // Check if chip already exists
-    if (container.querySelector(`.chip[data-lang-code="${langCode}"]`)) return;
-
-    const chip = document.createElement("span");
-    chip.classList.add("chip");
-    chip.dataset.langCode = langCode;
-    chip.textContent = langName;
-
-    // Define desired order
-    const desiredOrder = ["ES", "FR", "EN"];
-
-    // Find the correct position to insert
-    let inserted = false;
-    for (const code of desiredOrder) {
-      if (code === langCode) break; 
-      const existingChip = container.querySelector(`.chip[data-lang-code="${code}"]`);
-      if (existingChip) {
-        existingChip.after(chip);
-        inserted = true;
-      }
-    }
-
-    // If not inserted yet, append at the end
-    if (!inserted) container.prepend(chip);
-
-    // Attach click handler
-    chip.addEventListener('click', function() {
-      document.querySelectorAll('.chip[data-lang-code]').forEach(c => c.classList.remove('active'));
-      this.classList.add('active');
-      document.getElementById('language_field').value = langCode;
-      document.getElementById('feed_form').submit();
-    });
-  }
-
-
   document.addEventListener('DOMContentLoaded', function() {
     const languageField = document.getElementById('language_field');
     const form = document.getElementById('feed_form');
@@ -319,24 +320,6 @@
           if (data.success) {
             // Clear the form
             newPostForm.reset();
-            // add chip
-            // Parse HTML to get language code
-            const temp = document.createElement('div');
-            temp.innerHTML = data.post_html;
-            const postEl = temp.firstElementChild;
-            const langCode = postEl.dataset.languageCode;
-            
-            // Map code to name
-            const langMap = { "EN": "English", "ES": "Spanish", "FR": "French" };
-            const langName = langMap[langCode] || langCode;
-
-            // Add chip
-            addLanguageChipIfMissing(langCode, langName);
-            // Add the new post to the top of the posts container
-            const postsContainer = document.getElementById('posts-container');
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = data.post_html;
-            postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
             
             // Re-attach handlers to the new post
             attachTranslationHandlers();
@@ -628,4 +611,14 @@
       .catch(error => console.error('Error:', error));
     });
   });
+  document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("feed_form");
+
+    document.querySelectorAll(".language-checkbox").forEach(cb => {
+      cb.addEventListener("change", () => {
+        form.submit();
+      });
+    });
+  });
+  
 <% end %>

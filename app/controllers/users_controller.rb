@@ -12,8 +12,11 @@ class UsersController < ApplicationController
   # User's own profile page
   def profile
     @user = current_user
-    if params[:language].present?
-      @posts = @user.posts.where(language_id: Language.find_by(code: params[:language])&.id).order(created_at: :desc)
+    if params[:languages].present?
+      @posts = @user.posts
+                    .joins(:language)
+                    .where(languages: { code: params[:languages] })
+                    .order(created_at: :desc)
     else
       @posts = @user.posts.order(created_at: :desc)
     end
