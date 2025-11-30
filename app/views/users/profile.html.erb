@@ -6,10 +6,70 @@
     <div>
       <h2 class="mb-1"><%= @user.name %></h2>
       <p class="text-muted mb-0">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+      <%= label_tag :language, "Default Language", class: "form-label mb-1" %>
+      <%= select_tag :language,
+            options_for_select(["English", "Spanish", "French"], @user.default_language),
+            class: "form-select form-select-sm",
+            id: "default-language-select"
+      %>
+    </div>
+  
+  </div>
+  
+</div>
+<%= form_with url: profile_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
+  <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
+
+  <div class="mb-3 position-relative" style="width: 240px;">
+    <button 
+      type="button" 
+      id="languageDropdownButton" 
+      class="form-select d-flex justify-content-between align-items-center"
+      style="cursor: pointer;">
+      Filter by Languages     ▾
+    </button>
+
+    <!-- Hidden dropdown -->
+    <div 
+      id="languageDropdownMenu" 
+      class="border rounded mt-1 p-2 bg-white" 
+      style="display:none; max-height: 180px; overflow-y: auto; position: absolute; width: 100%; z-index: 1000;">
+
+      <% [["English", "EN"], ["Spanish", "ES"], ["French", "FR"]].sort_by { |name, code| name }.each do |name, code| %>
+        <label class="d-flex align-items-center mb-1">
+          <%= check_box_tag "languages[]", code,
+                Array(params[:languages]).include?(code),
+                class: "form-check-input me-2 language-checkbox" %>
+
+          <span class="language-label-text" style="padding-left: 16px;"><%= name %></span>
+        </label>
+      <% end %>
     </div>
   </div>
-</div>
+<% end %>
+<style>
+  /* Fix Bootstrap indent inside dropdown */
+  #languageDropdownMenu .form-check {
+    padding-left: 0 !important;
+  }
 
+  #languageDropdownMenu .form-check-input {
+    margin-left: 0 !important;
+  }
+</style>
+<script>
+  const btn = document.getElementById("languageDropdownButton");
+  const menu = document.getElementById("languageDropdownMenu");
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+  });
+
+  document.addEventListener("click", () => {
+    menu.style.display = "none";
+  });
+</script>
 <div class="row">
   <!-- Posts Section -->
   <div class="col-md-8">
@@ -124,7 +184,9 @@
 
       <% if @dictionaries.any? %>
   <div style="max-height: 400px; overflow-y: auto;">
-    <% @dictionaries.each do |entry| %>
+    <% lang_map = { "EN" => "English", "ES" => "Spanish", "FR" => "French" } %>
+    <% db_langs = params[:languages].map { |code| lang_map[code] } if params[:languages].present? %>
+    <% @dictionaries.yield_self { |ds| params[:languages].present? ? ds.where(language: db_langs) : ds } .each do |entry| %>
       <article class="post-card mb-2 dict-card">
         <div class="post-body">
           <!-- DISPLAY MODE -->
@@ -245,7 +307,7 @@
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = data.post_html;
             postsContainer.insertBefore(tempDiv.firstElementChild, postsContainer.firstChild);
-            
+            window.location.reload();
             // Re-attach handlers to the new post
             attachTranslationHandlers();
             attachEditDeleteHandlers();
@@ -381,7 +443,7 @@
               // Hide edit form, show content
               postCard.querySelector('.post-edit-form').style.display = 'none';
               postContent.style.display = 'block';
-              
+              window.location.reload();
               // Show success message briefly
               const tempAlert = document.createElement('div');
               tempAlert.className = 'alert alert-success alert-dismissible fade show';
@@ -435,7 +497,7 @@
               
               setTimeout(() => {
                 postCard.remove();
-                
+
                 // Show success message
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-success alert-dismissible fade show';
@@ -496,4 +558,41 @@
     attachDictEditHandlers();
 
   });
+  document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('default-language-select');
+    if (!select) return;
+
+    select.addEventListener('change', function() {
+      const selectedLanguage = this.value;
+
+      fetch('/profile', {
+        method: 'PATCH',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ user: { default_language: selectedLanguage } })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log('Language updated!');
+        } else {
+          console.error('Failed to update language');
+        }
+      })
+      .catch(error => console.error('Error:', error));
+    });
+  });
+  document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("feed_form");
+
+    document.querySelectorAll(".language-checkbox").forEach(cb => {
+      cb.addEventListener("change", () => {
+        form.submit();
+      });
+    });
+  });
+  
 <% end %>

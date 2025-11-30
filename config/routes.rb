@@ -38,6 +38,6 @@ Rottenpotatoes::Application.routes.draw do
 
   # match '/auth/:provider', to: proc { [200, {}, ["OmniAuth hit"]] }, via: [:get, :post]
 
-
+  patch '/profile', to: 'users#update', as: :update_profile
 
 end
