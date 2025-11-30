@@ -1,23 +1,47 @@
-<div class="news-card post-card mb-3" data-article-url="<%= article[:url] %>">
+<div class="news-card post-card mb-3" id="news-article-<%= article.id %>" data-article-url="<%= article.url %>" data-article-id="<%= article.id %>">
   <header class="post-head d-flex align-items-center gap-2 mb-2">
     <div class="meta d-flex flex-column flex-grow-1">
       <strong class="mb-1">
         <a href="#" class="news-headline text-primary" 
            data-toggle="modal" data-target="#newsModal" 
-           data-title="<%= h article[:title] %>" 
-           data-description="<%= h (article[:description] || '') %>" 
-           data-url="<%= h article[:url] %>">
-          <%= article[:title] %>
+           data-title="<%= h article.title %>" 
+           data-description="<%= h (article.description.to_s.truncate(300, separator: ' ', omission: '...') || '') %>" 
+           data-url="<%= h article.url %>">
+          <%= article.title %>
         </a>
       </strong>
-      <% if article[:source].present? || article[:published_at].present? %>
+      <% if article.source.present? || article.published_at.present? %>
         <div class="news-meta small text-muted">
-          <%= article[:source] %> - <%= article[:published_at]&.strftime('%b %d, %Y') %>
+          <%= article.source %> - <%= article.published_at&.strftime('%b %d, %Y') %>
         </div>
       <% end %>
       <div class="news-language text-dark" style="font-size: 0.9rem; font-weight: 500; margin-top: 0.25rem;">
-        <%= article[:lang] == 'EN' ? 'English' : (article[:lang] == 'ES' ? 'Spanish' : 'French') %>
+        <%= article.language == 'EN' ? 'English' : (article.language == 'ES' ? 'Spanish' : 'French') %>
       </div>
     </div>
   </header>
+  <div class="news-comments mt-2">
+    <div class="existing-comments" data-article-id="<%= article.id %>">
+      <% article.news_comments.where(parent_id: nil).order(created_at: :asc).each do |c| %>
+        <%= render partial: 'news/comment', locals: { comment: c } %>
+      <% end %>
+    </div>
+
+    <div class="news-comment-form mt-2">
+      <% if current_user %>
+        <form class="news-comment-create-form" action="/news_articles/<%= article.id %>/news_comments" method="post">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <input type="hidden" name="news_comment[parent_id]" value="" class="parent-id-field">
+          <div class="form-group">
+            <textarea name="news_comment[content]" class="form-control" placeholder="Add a comment" rows="2"></textarea>
+          </div>
+          <div class="mt-1">
+            <input type="submit" class="btn btn-sm btn-primary" value="Comment">
+          </div>
+        </form>
+      <% else %>
+        <div class="small text-muted">Sign in to comment</div>
+      <% end %>
+    </div>
+  </div>
 </div>

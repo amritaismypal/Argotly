@@ -31,6 +31,11 @@ Rottenpotatoes::Application.routes.draw do
   # CRUD routes for posts
   resources :posts
 
+  # News articles and comments
+  resources :news_articles, only: [:index, :show] do
+    resources :news_comments, only: [:create, :update, :destroy]
+  end
+
   # match '/auth/:provider', to: proc { [200, {}, ["OmniAuth hit"]] }, via: [:get, :post]
 
   patch '/profile', to: 'users#update', as: :update_profile
