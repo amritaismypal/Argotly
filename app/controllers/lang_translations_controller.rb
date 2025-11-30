@@ -7,7 +7,7 @@ class LangTranslationsController < ApplicationController
       return
     end
 
-    original_post = @post.content
+    original_post = CGI.unescapeHTML(@post.content)
 
     user_default_language = current_user.default_language
     post_language_name = @post.language&.name

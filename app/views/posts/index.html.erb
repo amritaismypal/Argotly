@@ -242,11 +242,23 @@
     }
 
     function handleTranslation(e) {
-      e.preventDefault();
+      e.preventDefault()
+      // Helper function to decode HTML entities
+      function decodeHTMLEntities(text) {
+        const temp = document.createElement('div');
+        temp.innerHTML = text;
+        return temp.textContent || temp.innerText || '';
+      }
+      
       const postId = this.dataset.postId;
       const postCard = this.closest('.post-card');
-      const resultDiv = postCard.querySelector('.translation-result');
-      if (!resultDiv) return;
+      const resultDiv = postCard ? postCard.querySelector('.translation-result') : null;
+      
+      if (!resultDiv) {
+        console.error('Translation result div not found');
+        return;
+      }
+      
       resultDiv.style.display = 'block';
       resultDiv.textContent = 'Translating...';
 
@@ -254,32 +266,47 @@
         method: 'POST',
         headers: {
           'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
         }
       })
-      .then(response => response.json())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
       .then(data => {
         if (data.success) {
           if (data.is_default_language) {
             resultDiv.textContent = 'Post is in your default language. Use dropdown to translate.';
+          } else if (data.translated_text) {
+            resultDiv.textContent = decodeHTMLEntities(data.translated_text);
           } else {
-            resultDiv.textContent = data.translated_text;
+            resultDiv.textContent = 'Translation completed but no text returned';
           }
         } else {
-          resultDiv.textContent = (data.error || 'Translation Failed: Error occurred during translation');
+          resultDiv.textContent = data.error || 'Translation failed';
         }
       })
       .catch(error => {
-        resultDiv.textContent = 'Translation Failed: Error occurred during translation';
         console.error('Translation error:', error);
+        resultDiv.textContent = 'Error occurred during translation';
       });
     }
 
     function handleTranslateToTarget(e) {
       e.preventDefault();
+      // Helper function to decode HTML entities
+      function decodeHTMLEntities(text) {
+        const temp = document.createElement('div');
+        temp.innerHTML = text;
+        return temp.textContent || temp.innerText || '';
+      }
+      
       const postId = this.dataset.postId;
       const select = this.parentElement.querySelector('select');
-      const targetLanguage = select.value;
+      const targetLanguage = select ? select.value : null;
 
       if (!targetLanguage) {
         alert('Please select a target language');
@@ -287,8 +314,13 @@
       }
 
       const postCard = this.closest('.post-card');
-      const resultDiv = postCard.querySelector('.translation-result');
-      if (!resultDiv) return;
+      const resultDiv = postCard ? postCard.querySelector('.translation-result') : null;
+      
+      if (!resultDiv) {
+        console.error('Translation result div not found');
+        return;
+      }
+      
       resultDiv.style.display = 'block';
       resultDiv.textContent = 'Translating...';
 
@@ -296,21 +328,27 @@
         method: 'POST',
         headers: {
           'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
         },
         body: JSON.stringify({ target_language: targetLanguage })
       })
-      .then(response => response.json())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
       .then(data => {
-        if (data.success) {
-          resultDiv.textContent = data.translated_text;
+        if (data.success && data.translated_text) {
+          resultDiv.textContent = decodeHTMLEntities(data.translated_text);
         } else {
-          resultDiv.textContent = (data.error || 'Translation Failed: Error occurred during translation');
+          resultDiv.textContent = data.error || 'Translation failed';
         }
       })
       .catch(error => {
-        resultDiv.textContent = 'Translation Failed: Error occurred during translation';
         console.error('Translation error:', error);
+        resultDiv.textContent = 'Error occurred during translation';
       });
     }
 
