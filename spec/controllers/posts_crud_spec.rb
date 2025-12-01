@@ -5,7 +5,7 @@ RSpec.describe "Posts CRUD functionality", type: :controller do
     # the controller is already defined, so we're just testing it
   end
 
-  let(:user) { User.create!(name: "Test User", email: "test@example.com") }
+  let(:user) { User.create!(name: "Marlee", email: "test@example.com") }
   let(:other_user) { User.create!(name: "Other User", email: "other@example.com") }
   let(:english) { Language.create!(name: "English", code: "EN") }
   let(:spanish) { Language.create!(name: "Spanish", code: "ES") }

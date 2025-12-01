@@ -34,7 +34,7 @@ class ApplicationController < ActionController::Base
     if Rails.env.development?
       # Find or create a test user
       user = User.find_or_create_by!(email: 'test@example.com') do |u|
-        u.name = 'Test User'
+        u.name = 'Marlee'
       end
       
       session[:user_id] = user.id
@@ -42,7 +42,7 @@ class ApplicationController < ActionController::Base
       session[:user_email] = user.email
       session[:user_image] = nil
       
-      redirect_to root_path, notice: "Signed in as Test User (dev mode)"
+      redirect_to root_path, notice: "Signed in as Marlee"
     else
       head :forbidden
     end
