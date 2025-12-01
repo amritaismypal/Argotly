@@ -16,7 +16,7 @@ RSpec.describe SessionsController, type: :controller do
       uid: '123545',
       info: {
         email: 'test.user@example.com',
-        name: 'Test User'
+        name: 'Marlee'
       }
     })
   end
