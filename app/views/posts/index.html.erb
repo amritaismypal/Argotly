@@ -2,16 +2,58 @@
 
 <%= form_with url: feed_path, method: :get, local: true, html: { id: "feed_form" } do |f| %>
   <%= f.hidden_field :language, value: params[:language], id: "language_field" %>
-  <%= f.hidden_field :query, value: params[:query], id: "feed_query_field" %>
-  <%= f.hidden_field :news_query, value: params[:news_query], id: "feed_news_query_field" %>
+  <%= hidden_field_tag :query, params[:query] %>
+  <%= hidden_field_tag :news_query, params[:news_query] %>
+  <div class="mb-3 position-relative" style="width: 240px;">
+    <button 
+      type="button" 
+      id="languageDropdownButton" 
+      class="form-select d-flex justify-content-between align-items-center"
+      style="cursor: pointer;">
+      Filter by Languages     ▾
+    </button>
 
-  <div class="feed-toolbar mb-3">
-    <% languages = { "Spanish" => "ES", "French" => "FR", "English" => "EN" } %>
-    <% languages.each do |name, code| %>
-      <span class="chip <%= 'active' if params[:language] == code %>" data-lang-code="<%= code %>"><%= name %></span>
-    <% end %>
+    <!-- Hidden dropdown -->
+    <div 
+      id="languageDropdownMenu" 
+      class="border rounded mt-1 p-2 bg-white" 
+      style="display:none; max-height: 180px; overflow-y: auto; position: absolute; width: 100%; z-index: 1000;">
+
+      <% [["English", "EN"], ["Spanish", "ES"], ["French", "FR"]].sort_by { |name, code| name }.each do |name, code| %>
+        <label class="d-flex align-items-center mb-1">
+          <%= check_box_tag "languages[]", code,
+                Array(params[:languages]).include?(code),
+                class: "form-check-input me-2 language-checkbox" %>
+
+          <span class="language-label-text" style="padding-left: 16px;"><%= name %></span>
+        </label>
+      <% end %>
+    </div>
   </div>
 <% end %>
+<style>
+  /* Fix Bootstrap indent inside dropdown */
+  #languageDropdownMenu .form-check {
+    padding-left: 0 !important;
+  }
+
+  #languageDropdownMenu .form-check-input {
+    margin-left: 0 !important;
+  }
+</style>
+<script>
+  const btn = document.getElementById("languageDropdownButton");
+  const menu = document.getElementById("languageDropdownMenu");
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+  });
+
+  document.addEventListener("click", () => {
+    menu.style.display = "none";
+  });
+</script>
 
 <div class="row">
   <div class="col-md-6">
@@ -19,7 +61,9 @@
     <div class="posts-search mb-3">
       <%= form_with url: feed_path, method: :get, local: true, html: { autocomplete: "off", class: "d-flex gap-2 align-items-center", id: "posts-search-form" } do |f| %>
         <%= f.text_field :query, value: params[:query], placeholder: "Search posts", class: "form-control flex-grow-1", style: "margin-right: 8px;" %>
-        <%= f.hidden_field :language, value: params[:language] %>
+        <% Array(params[:languages]).each do |lang| %>
+          <%= hidden_field_tag "languages[]", lang %>
+        <% end %>
         <%= f.hidden_field :news_query, value: params[:news_query] %>
         <%= f.submit "Search", class: "btn btn-primary" %>
       <% end %>
@@ -37,7 +81,9 @@
     <div class="news-toolbar mb-3">
       <%= form_with url: feed_path, method: :get, local: true, html: { class: 'd-flex gap-2 align-items-center', id: 'news-search-form' } do |f| %>
         <%= f.text_field :news_query, value: params[:news_query], placeholder: 'Search news headlines', class: 'form-control', style: "margin-right: 8px;" %>
-        <%= f.hidden_field :language, value: params[:language] %>
+        <% Array(params[:languages]).each do |lang| %>
+          <%= hidden_field_tag "languages[]", lang %>
+        <% end %>
         <%= f.hidden_field :query, value: params[:query] %>
         <%= f.submit 'Search', class: 'btn btn-primary' %>
       <% end %>
@@ -825,5 +871,15 @@
 
     // Initialize comment handlers on page load
     setupCommentHandlers();
+
+    // Handle language filter checkboxes
+    const form = document.getElementById("feed_form");
+    if (form) {
+      document.querySelectorAll(".language-checkbox").forEach(cb => {
+        cb.addEventListener("change", () => {
+          form.submit();
+        });
+      });
+    }
   });
 <% end %>
