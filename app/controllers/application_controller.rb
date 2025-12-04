@@ -52,7 +52,7 @@ class ApplicationController < ActionController::Base
       session[:user_email] = user.email
       session[:user_image] = nil
       
-      head :ok
+      render plain: "Session set for user #{user.id}", status: :ok
     else
       head :forbidden
     end

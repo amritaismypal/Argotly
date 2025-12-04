@@ -31,7 +31,7 @@ Rottenpotatoes::Application.routes.draw do
   get '/dev_login', to: 'application#dev_login' if Rails.env.development?
 
   # Test-only: set session for cucumber tests
-  post '/test_set_session', to: 'application#test_set_session' if Rails.env.test?
+  get '/test_set_session', to: 'application#test_set_session' if Rails.env.test?
 
   # CRUD routes for posts
   resources :posts
