@@ -7,7 +7,14 @@ class ApplicationController < ActionController::Base
 
   # Get the current logged-in user
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    if session[:user_id]
+      @current_user ||= User.find_by(id: session[:user_id])
+      # Clear stale session if user doesn't exist
+      if @current_user.nil?
+        reset_session
+      end
+      @current_user
+    end
   end
 
   # Check if a user is logged in
