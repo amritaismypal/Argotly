@@ -9,6 +9,10 @@ module NavigationHelpers
     case page_name
 
     when /^the (RottenPotatoes )?home\s?page$/ then '/movies'
+    when /^the profile page$/ then profile_path
+    when /^the profile page for "([^"]*)"$/ 
+      user = User.find_by!(email: ::Regexp.last_match(1))
+      user_posts_path(user_id: user.id)
 
     # Add more mappings here.
     # Here is an example that pulls values out of the Regexp:
