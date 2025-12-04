@@ -1,13 +1,17 @@
 # features/step_definitions/posts_crud_steps.rb
 # Only define steps that are unique to posts CRUD and not already in web_steps.rb or dict_steps.rb
 
-# Note: "I am logged in as" step is defined in dict_steps.rb and only sets @current_user
-# For profile page access, we need to also set the session
-
+# Login step that sets up session properly for profile access
 Given(/^I am logged in for profile access as "([^"]*)"$/) do |email|
-  user = User.find_or_create_by!(email: email)
+  # Create or find user FIRST and ensure it's persisted
+  user = User.find_or_create_by!(email: email) do |u|
+    u.name = email.split('@').first.capitalize
+  end
+  user.reload # Ensure we have the persisted record with ID
   @current_user = user
-  page.set_rack_session(user_id: user.id, user_name: user.name, user_email: user.email)
+  
+  # Use test endpoint to set session without triggering any page loads
+  page.driver.post '/test_set_session', user_id: user.id
 end
 
 Then(/^I should see "([^"]*)" within the post "([^"]*)"$/) do |text, post_content|
