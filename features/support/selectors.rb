@@ -16,6 +16,11 @@ module HtmlSelectorsHelpers
     when "the page"
       "html > body"
 
+    # Post-specific selector
+    when /^the post "([^"]*)"$/
+      post = Post.find_by!(content: ::Regexp.last_match(1))
+      "#post-#{post.id}"
+
     # Add more mappings here.
     # Here is an example that pulls values out of the Regexp:
     #

@@ -10,21 +10,36 @@ Given(/^I am logged in for profile access as "([^"]*)"$/) do |email|
   user.reload # Ensure we have the persisted record with ID
   @current_user = user
   
-  # Use test endpoint to set session without triggering any page loads
-  page.driver.post '/test_set_session', user_id: user.id
+  # Use test endpoint to set session - using visit so it shares the same transaction
+  visit "/test_set_session?user_id=#{user.id}"
 end
 
-Then(/^I should see "([^"]*)" within the post "([^"]*)"$/) do |text, post_content|
+Then(/^the post "([^"]*)" should have an edit button$/) do |post_content|
   post = Post.find_by!(content: post_content)
-  within("#post-#{post.id}") do
-    expect(page).to have_content(text)
+  # Posts use data-post-id attribute on the article.post-card element
+  within("article.post-card[data-post-id='#{post.id}']") do
+    expect(page).to have_css("button.edit-post-btn")
   end
 end
 
-Then(/^I should not see "([^"]*)" within the post "([^"]*)"$/) do |text, post_content|
+Then(/^the post "([^"]*)" should not have an edit button$/) do |post_content|
   post = Post.find_by!(content: post_content)
-  within("#post-#{post.id}") do
-    expect(page).not_to have_content(text)
+  within("article.post-card[data-post-id='#{post.id}']") do
+    expect(page).not_to have_css("button.edit-post-btn")
+  end
+end
+
+Then(/^the post "([^"]*)" should have a delete button$/) do |post_content|
+  post = Post.find_by!(content: post_content)
+  within("article.post-card[data-post-id='#{post.id}']") do
+    expect(page).to have_css("button.delete-post-btn")
+  end
+end
+
+Then(/^the post "([^"]*)" should not have a delete button$/) do |post_content|
+  post = Post.find_by!(content: post_content)
+  within("article.post-card[data-post-id='#{post.id}']") do
+    expect(page).not_to have_css("button.delete-post-btn")
   end
 end
 
