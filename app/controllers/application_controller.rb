@@ -47,4 +47,21 @@ class ApplicationController < ActionController::Base
       head :forbidden
     end
   end
+
+  # Test-only: Set session without redirect (for cucumber tests)
+  def test_set_session
+    if Rails.env.test?
+      user_id = params[:user_id]
+      user = User.find(user_id)
+      
+      session[:user_id] = user.id
+      session[:user_name] = user.name
+      session[:user_email] = user.email
+      session[:user_image] = nil
+      
+      render plain: "Session set for user #{user.id}", status: :ok
+    else
+      head :forbidden
+    end
+  end
 end

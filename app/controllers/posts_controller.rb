@@ -30,7 +30,7 @@ class PostsController < ApplicationController
           }
         }
       else
-        format.html { render :new, status: :unprocessable_entity }
+        format.html { redirect_to profile_path, alert: @post.errors.full_messages.join(', ') }
         format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
       end
     end
