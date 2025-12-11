@@ -4,7 +4,7 @@ Feature: OAuth sign in and sign out
   So that I can sign out from the same place
 
   Scenario: Sign in shows profile image and allows sign out
-    Given I am authenticated as "Test User" with email "test.user@example.com" and image "http://example.org/avatar.png"
+    Given I am authenticated as "Marlee" with email "marlee@example.com" and image "http://example.org/avatar.png"
     When I go to the feed page
     And I follow "Sign in"
     Then I should see an image with src "http://example.org/avatar.png"

@@ -7,7 +7,14 @@ class ApplicationController < ActionController::Base
 
   # Get the current logged-in user
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    if session[:user_id]
+      @current_user ||= User.find_by(id: session[:user_id])
+      # Clear stale session if user doesn't exist
+      if @current_user.nil?
+        reset_session
+      end
+      @current_user
+    end
   end
 
   # Check if a user is logged in
@@ -27,7 +34,7 @@ class ApplicationController < ActionController::Base
     if Rails.env.development?
       # Find or create a test user
       user = User.find_or_create_by!(email: 'test@example.com') do |u|
-        u.name = 'Test User'
+        u.name = 'Marlee'
       end
       
       session[:user_id] = user.id
@@ -35,7 +42,7 @@ class ApplicationController < ActionController::Base
       session[:user_email] = user.email
       session[:user_image] = nil
       
-      redirect_to root_path, notice: "Signed in as Test User (dev mode)"
+      redirect_to root_path, notice: "Signed in as Marlee"
     else
       head :forbidden
     end

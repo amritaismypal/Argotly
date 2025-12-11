@@ -15,8 +15,8 @@ RSpec.describe SessionsController, type: :controller do
       provider: 'google_oauth2',
       uid: '123545',
       info: {
-        email: 'test.user@example.com',
-        name: 'Test User'
+        email: 'marlee@example.com',
+        name: 'Marlee'
       }
     })
   end

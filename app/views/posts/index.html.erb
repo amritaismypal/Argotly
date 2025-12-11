@@ -576,42 +576,6 @@
 
     attachEditDeleteHandlers();
 
-    // Autoscroll logic for columns (posts and news)
-    function setupAutoScrollFor(selector) {
-      const container = document.querySelector(selector);
-      if (!container) return;
-      const maxItems = parseInt(container.dataset.maxItems || '9', 10);
-
-      function ensureMaxItems() {
-        const items = container.children;
-        if (items.length <= maxItems) return false;
-        return true;
-      }
-
-      // If there are more items than max, enable autoscroll within this container
-      if (ensureMaxItems()) {
-        let scrollPos = 0;
-        const itemHeight = Math.max(50, Math.floor(container.scrollHeight / container.children.length));
-        const visibleHeight = container.clientHeight;
-        const maxScrollTop = container.scrollHeight - visibleHeight;
-        let direction = 1; // 1 down, -1 up
-
-        const step = Math.max(1, Math.floor(itemHeight / 6));
-        const interval = 2000; // pause between scroll steps
-
-        setInterval(() => {
-          if (maxScrollTop <= 0) return;
-          scrollPos += direction * step;
-          if (scrollPos >= maxScrollTop) { scrollPos = maxScrollTop; direction = -1; }
-          if (scrollPos <= 0) { scrollPos = 0; direction = 1; }
-          container.scrollTo({ top: scrollPos, behavior: 'smooth' });
-        }, interval);
-      }
-    }
-
-    setupAutoScrollFor('#posts-container');
-    setupAutoScrollFor('#news-container');
-
     // News comment handlers
     function setupCommentHandlers() {
       // Comment form submission handler
