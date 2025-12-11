@@ -14,6 +14,10 @@ World(RSpec::Mocks::ExampleMethods)
 # This is crucial to prevent stubs from leaking between tests
 Before do
   RSpec::Mocks.setup
+  
+  # Stub news API calls to prevent real HTTP requests
+  stub_request(:get, /content\.guardianapis\.com/).to_return(status: 200, body: '{"response":{"results":[]}}', headers: {'Content-Type' => 'application/json'})
+  stub_request(:get, /api\.worldnewsapi\.com/).to_return(status: 200, body: '{"news":[]}', headers: {'Content-Type' => 'application/json'})
 end
 
 After do
