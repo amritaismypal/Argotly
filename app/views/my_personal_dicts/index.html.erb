@@ -50,7 +50,7 @@
 					<td><%= entry.definition %></td>
 					<td>
 						<%= link_to 'Edit', edit_my_personal_dict_path(entry) %> |
-						<%= link_to 'Delete', my_personal_dict_path(entry), method: :delete, data: { confirm: 'Are you sure?' } %>
+						<%= link_to 'Delete', my_personal_dict_path(entry), method: :delete %>
 					</td>
 				</tr>
 			<% end %>
