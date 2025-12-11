@@ -7,7 +7,26 @@ SimpleCov.start 'rails'
 # instead of editing this one. Cucumber will automatically load all features/**/*.rb
 # files.
 
+require 'webmock/cucumber'
+
+# Disable WebMock only for JS tests, allow localhost and WebDriver downloads
+WebMock.disable_net_connect!(
+  allow_localhost: true,
+  allow: [
+    'github.com',
+    'api.github.com',
+    'objects.githubusercontent.com',
+    'storage.googleapis.com',
+    'chromedriver.storage.googleapis.com',
+    /github\.com/,
+    /githubusercontent\.com/
+  ]
+)
+
+# Then require Capybara/Selenium
 require 'cucumber/rails'
+require 'capybara/cucumber'
+require 'selenium-webdriver'
 
 # Capybara defaults to CSS3 selectors rather than XPath.
 # If you'd prefer to use XPath, just uncomment this line and adjust any
@@ -58,3 +77,35 @@ end
 # The :transaction strategy is faster, but might give you threading problems.
 # See https://github.com/cucumber/cucumber-rails/blob/master/features/choose_javascript_database_strategy.feature
 Cucumber::Rails::Database.javascript_strategy = :truncation
+
+Capybara.default_max_wait_time = 60
+
+Capybara.register_driver :selenium_firefox do |app|
+  Capybara::Selenium::Driver.new(app, browser: :firefox)
+end
+
+Capybara.javascript_driver = :selenium_firefox
+
+# Capybara.server_host = 'localhost'
+# Capybara.server_port = 3000
+# Capybara.app_host = 'http://localhost:3000'
+
+Before('@javascript') do
+  puts ">>> JS driver activated: #{Capybara.javascript_driver}"
+  
+  # For JavaScript tests, be more permissive with WebMock
+  WebMock.disable_net_connect!(
+    allow_localhost: true,
+    allow: [
+      'github.com',
+      'api.github.com', 
+      'objects.githubusercontent.com',
+      'storage.googleapis.com',
+      'chromedriver.storage.googleapis.com',
+      /github\.com/,
+      /githubusercontent\.com/,
+      /127\.0\.0\.\d+/,
+      'localhost'
+    ]
+  )
+end

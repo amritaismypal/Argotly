@@ -262,10 +262,13 @@
       resultDiv.style.display = 'block';
       resultDiv.textContent = 'Translating...';
 
+      const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+      const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
+
       fetch(`/translate/${postId}`, {
         method: 'POST',
         headers: {
-          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'X-CSRF-Token': csrfToken,
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         }
@@ -324,10 +327,13 @@
       resultDiv.style.display = 'block';
       resultDiv.textContent = 'Translating...';
 
+      const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+      const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
+
       fetch(`/translate/${postId}/to_target`, {
         method: 'POST',
         headers: {
-          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          'X-CSRF-Token': csrfToken,
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
