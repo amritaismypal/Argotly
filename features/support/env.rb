@@ -16,8 +16,6 @@ WebMock.disable_net_connect!(
     'github.com',
     'api.github.com',
     'objects.githubusercontent.com',
-    'storage.googleapis.com',
-    'chromedriver.storage.googleapis.com',
     /github\.com/,
     /githubusercontent\.com/
   ]
@@ -81,14 +79,13 @@ Cucumber::Rails::Database.javascript_strategy = :truncation
 Capybara.default_max_wait_time = 60
 
 Capybara.register_driver :selenium_firefox do |app|
-  Capybara::Selenium::Driver.new(app, browser: :firefox)
+  client = Selenium::WebDriver::Remote::Http::Default.new
+  client.read_timeout = 120
+
+  Capybara::Selenium::Driver.new(app, browser: :firefox, http_client: client)
 end
 
 Capybara.javascript_driver = :selenium_firefox
-
-# Capybara.server_host = 'localhost'
-# Capybara.server_port = 3000
-# Capybara.app_host = 'http://localhost:3000'
 
 Before('@javascript') do
   puts ">>> JS driver activated: #{Capybara.javascript_driver}"
@@ -100,12 +97,29 @@ Before('@javascript') do
       'github.com',
       'api.github.com', 
       'objects.githubusercontent.com',
-      'storage.googleapis.com',
-      'chromedriver.storage.googleapis.com',
       /github\.com/,
       /githubusercontent\.com/,
       /127\.0\.0\.\d+/,
       'localhost'
     ]
   )
+end
+
+Around do |scenario, block|
+  max_retries = 10
+  retry_count = 0
+  
+  begin
+    block.call
+  rescue Net::ReadTimeout => e
+    retry_count += 1
+    if retry_count < max_retries
+      puts ">>> Net::ReadTimeout occurred. Retrying... (Attempt #{retry_count}/#{max_retries - 1})"
+      sleep(2)
+      retry
+    else
+      puts ">>> Max retries (#{max_retries}) reached. Failing scenario."
+      raise e
+    end
+  end
 end

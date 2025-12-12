@@ -59,15 +59,14 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="newsModalTitle"></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body" id="newsModalBody"></div>
       <div class="modal-footer">
         <a href="#" id="newsModalLink" class="btn btn-primary" target="_blank">Read full article</a>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-      </div>
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" data-bs-dismiss="modal">Close</button>      </div>
     </div>
   </div>
 </div>
@@ -122,10 +121,13 @@
         submitBtn.value = 'Posting...';
         if (errorDiv) errorDiv.style.display = 'none';
 
+        const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+        const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
+
         fetch('/posts', {
           method: 'POST',
           headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'X-CSRF-Token': csrfToken,
             'Accept': 'application/json',
           },
           body: formData
@@ -599,10 +601,13 @@
             submitBtn.disabled = true;
             submitBtn.value = 'Posting...';
 
+            const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+            const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
+
             fetch(url, {
               method: 'POST',
               headers: { 
-                'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+                'X-CSRF-Token': csrfToken,
                 'Accept': 'application/json'
               },
               body: formData
@@ -743,10 +748,13 @@
             submitBtn.disabled = true;
             submitBtn.value = 'Saving...';
 
+            const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+            const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
+
             fetch(url, {
               method: 'PATCH',
               headers: { 
-                'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+                'X-CSRF-Token': csrfToken,
                 'Accept': 'application/json'
               },
               body: formData
@@ -791,11 +799,14 @@
             }
             
             const url = `/news_articles/${articleId}/news_comments/${commentId}`;
+
+            const csrfTokenElement = document.querySelector('[name="csrf-token"]');
+            const csrfToken = csrfTokenElement ? csrfTokenElement.content : '';
             
             fetch(url, {
               method: 'DELETE',
               headers: { 
-                'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+                'X-CSRF-Token': csrfToken,
                 'Accept': 'application/json'
               }
             })

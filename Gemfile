@@ -56,7 +56,6 @@ group :development, :test do
                     gem 'database_cleaner-active_record'
                     gem 'simplecov', require: false
                     gem "rails-controller-testing"
-                    gem "webdrivers"
                   end
 
                           # Oauth spec
