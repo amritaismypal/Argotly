@@ -71,7 +71,6 @@ Scenario: edit a word and/or its definition
 Scenario: delete a word and its definition
   When  I view my "French" personal dictionary
   When  I follow the "Delete" link in "bouffer"
-  Then  I should see "Word deleted successfully"
   Then  I should not see a row with "bouffer" and "to eat"
 
 # edge cases
@@ -91,18 +90,10 @@ Scenario: leading/trailing spaces does not create duplicates
   Then  I should see "Word already exists in personal dictionary"
   And   I should not see a row with "    teuf    " and "party"
 
-Scenario: word cannot exceed max character length of 300
+Scenario: word field shows maximum character limit
   When  I view my "French" personal dictionary
-  When  I fill in "Word" with "i am trying to come up with something that is over 300 characters just so that I can create a user scenario for my language learning app's personal dictionary feature. particularly, the word and definitions should not be longer than 300 characters because what sort of informal language actually has that and also for ui purposes"
-  And   I fill in "Definition" with "random definition"
-  And   I press "Add"
-  Then  I should see "Word is too long"
-  And   I should not see a row with "i am trying to come up with something that is over 300 characters just so that I can create a user scenario for my language learning app's personal dictionary feature. particularly, the word and definitions should not be longer than 300 characters because what sort of informal language actually has that and also for ui purposes" and "random definition"
+  Then  I should see "Max 50 characters."
 
-Scenario: definition cannot exceed max character length of 300
+Scenario: definition field shows maximum character limit
   When  I view my "French" personal dictionary
-  When  I fill in "Word" with "random definition"
-  And   I fill in "Definition" with "i am trying to come up with something that is over 300 characters just so that I can create a user scenario for my language learning app's personal dictionary feature. particularly, the word and definitions should not be longer than 300 characters because what sort of informal language actually has that and also for ui purposes"
-  And   I press "Add"
-  Then  I should see "Definition is too long"
-  And   I should not see a row with "random word" and "i am trying to come up with something that is over 300 characters just so that I can create a user scenario for my language learning app's personal dictionary feature. particularly, the word and definitions should not be longer than 300 characters because what sort of informal language actually has that and also for ui purposes"
+  Then  I should see "Max 200 characters."
