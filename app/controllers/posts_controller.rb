@@ -30,7 +30,7 @@ class PostsController < ApplicationController
           }
         }
       else
-        format.html { render :new, status: :unprocessable_entity }
+        format.html { redirect_to profile_path, alert: @post.errors.full_messages.join(', ') }
         format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
       end
     end
@@ -73,7 +73,7 @@ class PostsController < ApplicationController
   def feed
     @posts = Post.includes(:user, :language)
                .search(params[:query])
-               .by_language(params[:language])
+               .by_language(params[:languages])
                .order(created_at: :desc)
     # Determine whether to refresh news from APIs:
     # - Refresh if news DB is empty
@@ -101,8 +101,8 @@ class PostsController < ApplicationController
       q = "%#{params[:news_query].downcase}%"
       @news_articles = @news_articles.where('LOWER(title) LIKE ? OR LOWER(description) LIKE ?', q, q)
     end
-    if params[:language].present?
-      @news_articles = @news_articles.where(language: params[:language])
+    if params[:languages].present?
+      @news_articles = @news_articles.where(language: params[:languages])
     end
     @news_articles = @news_articles.order(published_at: :desc).includes(:news_comments)
 

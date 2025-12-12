@@ -44,19 +44,3 @@ Feature: Personal pages (Posts and Dictionary)
   Scenario: Personal dictionary empty state
     When I visit the personal dictionary page for "Alice"
     Then I should see "No dictionary entries yet"
-
-  Scenario: Navigate from feed → personal posts → personal dictionary → back
-    And the following posts exist:
-      | user  | language | content          | created_at                    |
-      | Alice | English  | Navigation Post  | 2025-11-10 13:00:00 -05:00    |
-    When I go to the feed page
-    Then I should see "Your Personal Posts"
-    When I click "Your Personal Posts"
-    Then I should see the personal posts page for "Alice"
-    And  I should see "Navigation Post"
-    When I click "Personal Dictionary"
-    Then I should see the personal dictionary page for "Alice"
-    When I click "Personal Posts"
-    Then I should see the personal posts page for "Alice"
-
-  

@@ -27,14 +27,18 @@ describe Post, type: :model do
     end
 
     it 'is invalid without a user' do
-      post = Post.new(content: "Missing user")
+      post = Post.new(
+        language: valid_language,
+        content: "Missing user")
       
       expect(post).not_to be_valid
       expect(post.errors[:user]).to include("can't be blank")
     end
-
+   
     it 'is invalid without content' do
-      post = Post.new(user: valid_user)
+      post = Post.new(
+        user: valid_user,
+        language: valid_language)
       
       expect(post).not_to be_valid
       expect(post.errors[:content]).to include("can't be blank")

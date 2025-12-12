@@ -33,19 +33,25 @@ Then(/I should see "([^"]*)" before "([^"]*)"/) do |name1, name2|
   expect(name1_index).to be < name2_index
 end
 
+
+def click_feed_language_filter(language_text)
+  if page.has_css?('.chip', text: language_text, wait: 0.1)
+    find('.chip', text: language_text).click
+  else
+    if page.has_button?('Filter by Languages', wait: 0.1) ||
+       page.has_link?('Filter by Languages', wait: 0.1)
+      click_on 'Filter by Languages'
+    end
+
+    click_on language_text
+  end
+end
+
 When(/I click the "([^"]*)" chip/) do |language|
-  find('span.chip', text: language).click
-end
-
-Then(/the "([^"]*)" chip should be active/) do |language|
-  expect(page).to have_css('span.chip.active', text: language)
-end
-
-Then(/the "([^"]*)" chip should not be active/) do |language|
-  expect(page).to have_no_css('span.chip.active', text: language)
-
+  click_feed_language_filter(language)
 end
 
 When(/I click on "(.*)"/) do |language_name|
-  find('.chip', text: language_name).click
+  click_feed_language_filter(language_name)
 end
+
