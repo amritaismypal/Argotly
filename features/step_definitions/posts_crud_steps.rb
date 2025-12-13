@@ -84,7 +84,12 @@ When(/^I save the changes$/) do
 end
 
 Then(/^the post should be in "([^"]*)"$/) do |language_name|
-  expect(page).to have_css(".language-chip", text: language_name)
+  # Find the language by name and get its code
+  language = Language.find_by(name: language_name)
+  expect(language).not_to be_nil, "Language '#{language_name}' not found"
+  
+  # Check that the post card has the correct language code in its data attribute
+  expect(page).to have_css("article.post-card[data-language-code='#{language.code}']")
 end
 
 When(/^I try to access the profile page without logging in$/) do
@@ -98,8 +103,8 @@ end
 # Removed - using web_steps.rb version to avoid ambiguity
 
 When(/^I select "([^"]*)" from the language dropdown$/) do |language_name|
-  within('.edit-post-form') do
-    select language_name, from: 'language_id'
+  within('.post-edit-form', visible: true) do
+    select language_name, from: 'post[language_id]'
   end
 end
 
