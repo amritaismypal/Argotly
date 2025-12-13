@@ -16,6 +16,8 @@ gem 'selenium-webdriver'
 
 gem 'webmock', group: :test # attempting to make translation feature user stories work
 
+gem 'openssl', '~> 3.3', '>= 3.3.2'
+
 
 
 # Use Unicorn as the app server

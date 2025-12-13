@@ -1,5 +1,5 @@
-Then(/^I should see "Sign in to comment" on news articles$/) do
-  expect(page).to have_text("Sign in to comment")
+Then(/^I should see "([^"]*)" on news articles$/) do |text|
+  expect(page).to have_text(text)
 end
 
 When(/^I post a comment on the news article "([^"]*)"$/) do |article_title, table|

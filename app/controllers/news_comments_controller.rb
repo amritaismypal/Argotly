@@ -16,7 +16,7 @@ class NewsCommentsController < ApplicationController
           render json: { success: true, html: html } 
         }
       else
-        format.html { redirect_to feed_path(anchor: "news-article-#{@article.id}"), notice: 'Unable to post comment' }
+        format.html { redirect_to feed_path(anchor: "news-article-#{@article.id}"), alert: 'Unable to post comment' }
         format.json { render json: { success: false, errors: @comment.errors.full_messages }, status: :unprocessable_entity }
       end
     end
@@ -54,7 +54,7 @@ class NewsCommentsController < ApplicationController
   def authorize_user
     unless @comment.user_id == current_user&.id
       respond_to do |format|
-        format.html { redirect_to feed_path, notice: 'Not authorized' }
+        format.html { redirect_to feed_path, alert: 'Not authorized' }
         format.json { render json: { success: false, error: 'Not authorized' }, status: :forbidden }
       end
       return false

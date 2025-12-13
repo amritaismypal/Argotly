@@ -15,7 +15,6 @@ module NavigationHelpers
     when /^the profile page for "([^"]*)"$/ 
       user = User.find_by!(email: ::Regexp.last_match(1))
       user_posts_path(user_id: user.id)
-    when /^the feed\s?page$/ then '/feed'
 
     # Add more mappings here.
     # Here is an example that pulls values out of the Regexp:

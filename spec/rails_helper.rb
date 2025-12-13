@@ -72,3 +72,17 @@ RSpec.configure do |config|
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end
+
+RSpec.configure do |config|
+  config.before(:each) do
+    stub_request(:post, "https://oauth2.googleapis.com/token")
+      .with(
+        headers: { 'Content-Type' => 'application/x-www-form-urlencoded' }
+      )
+      .to_return(
+        status: 200, 
+        body: '{"access_token":"fake-test-token","expires_in":3600,"token_type":"Bearer"}', 
+        headers: { 'Content-Type' => 'application/json' }
+      )
+  end
+end

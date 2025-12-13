@@ -106,7 +106,7 @@ Before('@javascript') do
 end
 
 Around do |scenario, block|
-  max_retries = 10
+  max_retries = 5
   retry_count = 0
   
   begin

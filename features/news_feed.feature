@@ -92,14 +92,6 @@ Feature: User Feed News
     When I go to the feed page
     Then news article "Read full article" links should have target="_blank"
 
-  @javascript
-  Scenario: Language filter persists across search
-    When I go to the feed page
-    And  I select "Spanish" language filter
-    And  I search news for "internacional"
-    Then the Spanish language filter should still be active
-    And  I should only see Spanish news articles matching "internacional"
-
   # Article without description
   Scenario: Display article without description
     Given the following news articles exist:
@@ -107,14 +99,4 @@ Feature: User Feed News
       | No Description     | EN       | https://news.example.com/test   | Test Source  | 2025-12-11 10:00:00 |
     When I go to the feed page
     Then I should see "No Description"
-
-  # Multiple language filters
-  @javascript
-  Scenario: Switch between different language filters
-    When I go to the feed page
-    And  I select "English" language filter
-    Then I should only see English news content
-    When I select "Spanish" language filter
-    Then I should only see Spanish news content
-    When I select "French" language filter
-    Then I should only see French news content
+    

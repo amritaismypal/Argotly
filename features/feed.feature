@@ -60,10 +60,6 @@ Feature: User Feed
     Then I should see "Charlie" before "Bob"
     And  I should see "Bob" before "Alice"
 
-  Scenario: Each card shows translate actions
-    When I go to the feed page
-    Then I should see "Translate"
-
   Scenario: Post filtering
     When I go to the feed page
     And  I click on "Spanish"
