@@ -102,7 +102,7 @@ bundle exec cucumber
 
 Right now, there is a chance that you may run into an error that randomly occurs: ```Net::ReadTimeout with #<TCPSocket:(closed)> (Net::ReadTimeout)```.
 
-This is not a consistent error, but it just occurs with browser issues, so just run the specific scenario again and it should pass on the second or third try, depending on browser glitches. For example, if this was the scenario that failed with this issue, you would rerun: 
+This is not a consistent error, but it just occurs with browser issues, so just run the specific scenario again and it should pass on the second or third try, depending on browser glitches. For example, if there was a scenario (that starts on line 96) in translate_post.feature that failed with this error message, you would rerun: 
 
 ```
 bundle exec cucumber features/translate_post.feature:96
