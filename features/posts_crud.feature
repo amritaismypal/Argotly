@@ -104,6 +104,15 @@ Feature: Posts CRUD functionality
     And I save the changes
     Then I should see an error message about content
 
+  @javascript
+  Scenario: User cannot edit post exceeding 280 characters
+    Given I am logged in for profile access as "alice@example.com"
+    When I go to the profile page
+    And I click the edit button for post "My test post"
+    And I fill in the edit field with a string of 281 characters
+    And I save the changes
+    Then I should see an error message about content
+
   # DELETE scenarios - Actual deletion
   @javascript
   Scenario: User successfully deletes their own post
@@ -127,3 +136,42 @@ Feature: Posts CRUD functionality
   Scenario: Visiting show action with non-existent post redirects to posts index
     When I visit the posts index
     Then I should be on the posts page
+
+  # JSON API scenarios - Test JSON responses for backwards compatibility
+  Scenario: Create post via JSON API returns success with post HTML
+    Given I am logged in for profile access as "alice@example.com"
+    When I create a post via JSON API with content "Test JSON post" and language "English"
+    Then the JSON response should indicate success
+    And the JSON response should contain post HTML
+
+  Scenario: Update post via JSON API returns success with updated content
+    Given I am logged in for profile access as "alice@example.com"
+    When I update the post "My test post" via JSON API with content "Updated via API"
+    Then the JSON response should indicate success
+    And the JSON response should contain the updated content
+
+  Scenario: Delete post via JSON API returns success message
+    Given I am logged in for profile access as "alice@example.com"
+    When I delete the post "My test post" via JSON API
+    Then the JSON response should indicate success
+    And the JSON response should contain deletion message
+
+  Scenario: Update post via JSON API with validation failure returns error
+    Given I am logged in for profile access as "alice@example.com"
+    When I update the post "My test post" via JSON API with content ""
+    Then the JSON response should indicate failure
+    And the JSON response should contain an error message
+
+  Scenario: Accessing non-existent post shows error
+    When I visit the post page for id 999999
+    Then I should be on the posts page
+
+  Scenario: Unauthorized user cannot update another user's post via direct request
+    Given I am logged in for profile access as "bob@example.com"
+    When I attempt to update Alice's post directly
+    Then I should be redirected with an authorization error
+
+  Scenario: Unauthorized user cannot delete another user's post via direct request
+    Given I am logged in for profile access as "bob@example.com"
+    When I attempt to delete Alice's post directly
+    Then I should be redirected with an authorization error
