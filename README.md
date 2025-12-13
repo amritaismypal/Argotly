@@ -93,8 +93,6 @@ rails server
 
 Once the server is running, confirm that OmniAuth successfully detects and uses the configured `CODESPACE_URL`.
 
-In the URL, append "users/1/languages/3" to see the personal dictionary page and test various functionalities and edge cases (blank words and/or definitions, duplicates, capitalization). Note: other than French (id=3), other available languages are Spanish (id=2) and English (id=1). There are 3 preloaded users (user_ids 1,2,3). 
-
 # Run rspec tests
 
 ```
