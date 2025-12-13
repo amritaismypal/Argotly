@@ -68,7 +68,15 @@ When(/^I click "([^"]*)" for the post "([^"]*)"$/) do |action, post_content|
 end
 
 When(/^I fill in the edit field with "([^"]*)"$/) do |value|
-  find('textarea[name*="content"]', visible: true).set(value)
+  # Wait for the edit form to become visible after clicking edit button
+  edit_form = find('.post-edit-form', visible: :all)
+  
+  # Wait for it to be displayed
+  expect(edit_form).to be_visible
+  
+  within(edit_form) do
+    find('textarea[name*="content"]').set(value)
+  end
 end
 
 When(/^I save the changes$/) do
@@ -77,10 +85,6 @@ end
 
 Then(/^the post should be in "([^"]*)"$/) do |language_name|
   expect(page).to have_css(".language-chip", text: language_name)
-end
-
-When(/^I confirm the deletion$/) do
-  page.driver.browser.switch_to.alert.accept if page.driver.is_a?(Capybara::Selenium::Driver)
 end
 
 When(/^I try to access the profile page without logging in$/) do

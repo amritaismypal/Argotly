@@ -110,7 +110,6 @@ Feature: Posts CRUD functionality
     Given I am logged in for profile access as "alice@example.com"
     When I go to the profile page
     And I click the delete button for post "My test post"
-    And I confirm the deletion
     Then I should not see "My test post"
 
   # Authorization scenarios - Test controller-level authorization
