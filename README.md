@@ -104,7 +104,8 @@ Right now, there is a chance that you may run into an error that randomly occurs
 
 This is not a consistent error, but it just occurs with browser issues, so just run the specific scenario again and it should pass on the second or third try, depending on browser glitches. For example, if this was the scenario that failed with this issue, you would rerun: 
 
-```bundle exec cucumber features/translate_post.feature:96
+```
+bundle exec cucumber features/translate_post.feature:96
 ```
 
 # Heroku deployment link: 
