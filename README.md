@@ -100,10 +100,14 @@ bundle exec rspec
 bundle exec cucumber
 ```
 
-Right now, one translation feature test is failing (and two more are commented out) due to issues surrounding mocking/stubbing the third party API call and dealing with getting cucumber to recognize changes in JavaScript.
+Right now, there is a chance that you may run into an error that randomly occurs: ```Net::ReadTimeout with #<TCPSocket:(closed)> (Net::ReadTimeout)```.
 
+This is not a consistent error, but it just occurs with browser issues, so just run the specific scenario again and it should pass on the second or third try, depending on browser glitches. For example, if this was the scenario that failed with this issue, you would rerun: 
+
+```bundle exec cucumber features/translate_post.feature:96
+```
 
 # Heroku deployment link: 
 
-Eesha's deployment of main: 
-https://peaceful-gorge-71255-a099d38c9817.herokuapp.com/
+Amrita's deployment of main: 
+[https://peaceful-gorge-71255-a099d38c9817.herokuapp.com/](https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)
