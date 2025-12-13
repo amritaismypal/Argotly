@@ -259,3 +259,116 @@ Then(/^the translation should have normalized quotes and apostrophes$/) do
     expect(translation_text).not_to include('\'')  # Unicode smart apostrophe
   end
 end
+
+When(/^I attempt to translate post "([^"]*)" to invalid language "([^"]*)"$/) do |content, invalid_lang|
+  @original_content = content
+  
+  # Find the post
+  article = find('article.post-card', text: content)
+  post_id = article['data-post-id']
+  
+  # Get CSRF token
+  token = ''
+  begin
+    meta = find('meta[name="csrf-token"]', visible: false)
+    token = meta['content']
+  rescue Capybara::ElementNotFound
+    token = ''
+  end
+
+  # Make direct API call with invalid language
+  script = <<~JS
+    fetch('/translate/#{post_id}/to_target', {
+      method: 'POST',
+      headers: { 
+        'X-CSRF-Token': '#{token}',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ target_language: '#{invalid_lang}' })
+    }).then(response => response.json()).then(data => {
+      window.translationResponse = data;
+      const d = document.createElement('div');
+      d.id = 'translation-response';
+      d.textContent = JSON.stringify(data);
+      document.body.appendChild(d);
+    }).catch(err => {
+      window.translationResponse = { error: err.toString() };
+      const d = document.createElement('div');
+      d.id = 'translation-response';
+      d.textContent = err.toString();
+      document.body.appendChild(d);
+    });
+  JS
+
+  page.execute_script(script)
+  expect(page).to have_css('#translation-response', visible: :all, wait: 5)
+end
+
+Then(/^I should see an error message in the translation result$/) do
+  response_element = find('#translation-response', visible: :all)
+  response_text = response_element.text
+  response_data = JSON.parse(response_text)
+  
+  expect(response_data['success']).to be_falsey
+  expect(response_data['error']).to be_present
+end
+
+When(/^I attempt to translate the post "([^"]*)" which is in my default language$/) do |content|
+  @original_content = content
+  
+  # Find the post
+  article = find('article.post-card', text: content)
+  post_id = article['data-post-id']
+  
+  # Get CSRF token
+  token = ''
+  begin
+    meta = find('meta[name="csrf-token"]', visible: false)
+    token = meta['content']
+  rescue Capybara::ElementNotFound
+    token = ''
+  end
+
+  # Make direct API call to /translate/:post_id
+  script = <<~JS
+    fetch('/translate/#{post_id}', {
+      method: 'POST',
+      headers: { 
+        'X-CSRF-Token': '#{token}',
+        'Content-Type': 'application/json'
+      }
+    }).then(response => response.json()).then(data => {
+      window.translationResponse = data;
+      const d = document.createElement('div');
+      d.id = 'translation-response';
+      d.textContent = JSON.stringify(data);
+      document.body.appendChild(d);
+    }).catch(err => {
+      window.translationResponse = { error: err.toString() };
+      const d = document.createElement('div');
+      d.id = 'translation-response';
+      d.textContent = err.toString();
+      document.body.appendChild(d);
+    });
+  JS
+
+  page.execute_script(script)
+  expect(page).to have_css('#translation-response', visible: :all, wait: 5)
+end
+
+Then(/^the API response should indicate the post is in default language with available languages$/) do
+  response_element = find('#translation-response', visible: :all)
+  response_text = response_element.text
+  response_data = JSON.parse(response_text)
+  
+  expect(response_data['success']).to be_truthy
+  expect(response_data['is_default_language']).to be_truthy
+  expect(response_data['available_languages']).to be_present
+  expect(response_data['available_languages']).to be_an(Array)
+  
+  # Check that English is NOT in available languages (since it's the default)
+  language_names = response_data['available_languages'].map { |l| l['name'] }
+  expect(language_names).not_to include('English')
+  expect(language_names).to include('Spanish')
+  expect(language_names).to include('French')
+end

@@ -78,3 +78,31 @@ Feature: Translate a post
     Given I am logged in as "Alice" with email "alice@example.com"
     When I attempt to translate a non-existent post with id "99999"
     Then I should see an error message "Post not found"
+
+  @javascript
+  Scenario: Error displayed when post is not found for translating to default language
+    Given I am logged in as "Alice" with email "alice@example.com"
+    When I attempt to translate a non-existent post to target with id "99999" and target "Spanish"
+    Then I should see an error message "Post not found"
+
+ @javascript
+  Scenario: Post in default language returns available languages
+    Given I am logged in as "Alice" with email "alice@example.com"
+    When I go to the feed page
+    And  I attempt to translate the post "Hello from Alice" which is in my default language
+    Then the API response should indicate the post is in default language with available languages
+
+  @javascript
+  Scenario: Error displayed for invalid target language
+    Given I am logged in as "Alice" with email "alice@example.com"
+    When I go to the feed page
+    And  I attempt to translate post "Hello from Alice" to invalid language "Klingon"
+    Then I should see an error message in the translation result
+
+  @javascript
+  Scenario: Translation service error for translating to default language
+    Given I am logged in as "Alice" with email "alice@example.com"
+    And  translation service is down
+    When I go to the feed page
+    And  I translate the post "Hello from Alice" to "Spanish"
+    Then I should see "Error occurred during translation" for that post

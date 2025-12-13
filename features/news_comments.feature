@@ -115,3 +115,63 @@ Feature: News Article Comments
     And  I go to the feed page
     Then I should see reply button for the "Great insights!" comment
     And  I should not see delete button for the "Great insights!" comment
+
+  # Testing validation errors on comment creation
+  @javascript
+  Scenario: Cannot post empty comment via AJAX
+    Given I am logged in as "Alice" with email "alice@example.com"
+    When I go to the feed page
+    And I attempt to post an empty comment to the first news article via AJAX
+    Then I should receive a JSON error response with status 422
+    And the error message should include "can't be blank"
+
+  Scenario: Cannot post empty comment via HTML form
+    Given I am logged in as "Alice" with email "alice@example.com"
+    When I go to the feed page
+    And I attempt to post an empty comment to the first news article via HTML
+    Then I should be redirected to the feed page with an alert "Unable to post comment"
+
+  # Testing authorization errors on update
+  @javascript
+  Scenario: Cannot edit another user's comment via AJAX request
+    Given I am logged in as "Bob" with email "bob@example.com"
+    And Bob has commented "Bob's original comment" on the news article "Breaking News Story"
+    When I am logged in as "Alice" with email "alice@example.com"
+    And I attempt to edit Bob's comment via AJAX to say "Alice's malicious edit"
+    Then I should receive a JSON error response with status 403
+    And the error message should include "Not authorized"
+
+  Scenario: Cannot edit another user's comment via HTML request
+    Given I am logged in as "Bob" with email "bob@example.com"
+    And Bob has commented "Bob's original comment" on the news article "Breaking News Story"
+    When I am logged in as "Alice" with email "alice@example.com"
+    And I attempt to edit Bob's comment via HTML to say "Alice's malicious edit"
+    Then I should be redirected to the feed page with an alert "Not authorized"
+
+  # Testing validation errors on update
+  @javascript
+  Scenario: Cannot update comment to empty content via AJAX
+    Given I am logged in as "Alice" with email "alice@example.com"
+    And Alice has commented "Alice's original comment" on the news article "Breaking News Story"
+    When I go to the feed page
+    And I attempt to update my comment to empty content via AJAX
+    Then I should receive a JSON error response with status 422
+    And the error message should include "can't be blank"
+
+  # Testing authorization errors on delete
+  @javascript
+  Scenario: Cannot delete another user's comment via AJAX request
+    Given I am logged in as "Bob" with email "bob@example.com"
+    And Bob has commented "Bob's comment to protect" on the news article "Breaking News Story"
+    When I am logged in as "Alice" with email "alice@example.com"
+    And I attempt to delete Bob's comment via AJAX
+    Then I should receive a JSON error response with status 403
+    And the error message should include "Not authorized"
+
+  Scenario: Cannot delete another user's comment via HTML request
+    Given I am logged in as "Bob" with email "bob@example.com"
+    And Bob has commented "Bob's comment to protect" on the news article "Breaking News Story"
+    When I am logged in as "Alice" with email "alice@example.com"
+    And I attempt to delete Bob's comment via HTML
+    Then I should be redirected to the feed page with an alert "Not authorized"
+
