@@ -10,19 +10,25 @@ Karina Nirmal (kkn2118)
 
 # Functionalities to test:
 
-You will be taken to a static page that represents the feed. Pressing "Argotly" in the top left corner reverts you back to this page no matter where you are.
+Note: Argotly only supports English, Spanish, and French.
+
+You are automatically taken to the home page of the app, which will be the feed (containing posts and news articles) page. Pressing "Argotly" in the top left corner reverts you back to this page no matter where you are.
 
 The login details are explained later down in the ReadMe.
 
-You can click one of the 3 language chips to filter posts by a certain language.
+You can click the language dropdown to filter content by a certain language (filter dropdown is also available on profile page).
 
-Selecting "Translate" will translate the post into English (default language for now) and will keep other posts in their original language.
+Once logged in, you can click on your icon in the top right corner (where you logged in) and select your name to reach the profile page. Once there, choose your default language, which will be used for the target language of the translation feature.
 
-The search bar allows you to type in whatever words you want to filter by certain posts.
+On the profile page, there are your personal posts and personal dictionary. For personal posts, you can add, edit, and delete persosnal posts. When adding, you must post at least one character and at most 280 characters, as well as assign the language that you are posting in. Editing posts allows you to change text as well as assigned language. For the personal dictionary, you can add, edit, and delete words and their definitions. You can test various functionalities and edge cases (blank words and/or definitions, duplicates, capitalization, character limits).
 
-Selecting the "Personal Posts" button in the top right corner takes you to a preset user's personal posts that they have made. Once on that page, there is a button called "Personal Dictionary" that takes you to that user's personal dictionary.
+Going back to the home page, there are posts from other learners as well as news articles with comment functionality. Under the filter dropdown, there are the search bars that allow you to type in whatever words you want to filter by certain posts (or news articles — separate searches for each feed). For posts from other learners, you have two options for translation:
 
-Right now, the personal dictionary static page above does not contain all of its functionality, but you can test it like this: in the URL, append "users/1/languages/3" to see the personal dictionary page and test various functionalities and edge cases (blank words and/or definitions, duplicates, capitalization). Note: other than French (id=3), other available languages are Spanish (id=2) and English (id=1). There are 3 preloaded users (user_ids 1,2,3).
+If the post is not in your default language, there is a "Translate to ___" button that, upon clicking, will automatically translate to your default. However, if it is in your default language, then you have a "Translate to" followed by a dropdown where you can select any language that is not your default language. Upon selecting your target language for translation, a "Translate" button will appear which you can click to translate to your chosen language. As an added bonus, if you click on the username of the person who posted, you are taken to their public personal dictionary to see what words they are learning. If you click on your own username on this home page, you also see the public version of your personal dictionary along with a button in the top right corner to take you back to your profile. There are also language chips (with the same functionality as the filter dropdown) to filter the public personal dictionaries by languages. **Note: Our TA confirmed it is okay to have different UIs for the filtering functionality.**
+
+Regarding the news feed, it contains English, Spanish, and French news articles from all over the world. Clicking on the title of the article takes you to a popout seeing the first 300 characters of the article as well as a link to see the full article, allowing learners another way to engage with the language in case there are not too many posts. To incite further engagement and learning, users can comment on articles (and edit and delete their comments) as well as reply to other users.
+
+**Note: Regarding the home page, if not logged in, you can see posts and the news feed, filter by language, search by text, and view users' public personal dictionaries. However, you cannot translate nor comment.**
 
 # Test/Run App Locally:
 
@@ -32,6 +38,7 @@ After cloning this repository, run the following commands in order:
 
 ```
 bundle install
+rake db:drop
 rake db:create
 rake db:migrate
 rake db:seed
