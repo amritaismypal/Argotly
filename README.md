@@ -116,4 +116,4 @@ bundle exec cucumber features/translate_post.feature:96
 # Heroku deployment link: 
 
 Amrita's deployment of main: 
-[https://peaceful-gorge-71255-a099d38c9817.herokuapp.com/](https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)
+[(https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)](https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)
