@@ -26,7 +26,23 @@ RSpec.describe PostsController, type: :controller do
       )
     end
 
-    before { get :feed }
+    before do
+      # Stub the Guardian API call that happens in the feed action
+      stub_request(:get, /content\.guardianapis\.com/)
+        .to_return(
+          status: 200,
+          body: '{"response":{"results":[]}}',
+          headers: { 'Content-Type' => 'application/json' }
+        )
+      # Stub the WorldNews API call
+      stub_request(:get, /api\.worldnewsapi\.com/)
+        .to_return(
+          status: 200,
+          body: '{"news":[]}',
+          headers: { 'Content-Type' => 'application/json' }
+        )
+      get :feed
+    end
 
     it "returns a successful response" do
       expect(response).to be_successful
