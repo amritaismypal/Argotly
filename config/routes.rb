@@ -45,4 +45,7 @@ Rottenpotatoes::Application.routes.draw do
 
   patch '/profile', to: 'users#update', as: :update_profile
 
+  # testing available languages
+  get 'languages/available', to: 'languages#available'
+
 end

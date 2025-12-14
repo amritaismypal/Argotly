@@ -1,6 +1,5 @@
 @service_test
 Feature: Google Translate Service functionality
-
   As a developer
   I want to ensure the translation service handles various API responses correctly
   So that the application is robust against API failures and formatting issues
