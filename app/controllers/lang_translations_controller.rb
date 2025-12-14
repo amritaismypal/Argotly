@@ -29,6 +29,7 @@ class LangTranslationsController < ApplicationController
 
     begin
       translated_text = GoogleTranslateService.translate(original_post, target_language_code)
+      translated_text = CGI.unescapeHTML(translated_text)
       render json: { success: true, translated_text: translated_text, is_default_language: false }
     rescue => e
       render json: { success: false, error: e.message }, status: :unprocessable_entity
@@ -57,6 +58,7 @@ class LangTranslationsController < ApplicationController
 
     begin
       translated_text = GoogleTranslateService.translate(original_post, target_language_code)
+      translated_text = CGI.unescapeHTML(translated_text)
       render json: { success: true, translated_text: translated_text }
     rescue => e
       render json: { success: false, error: e.message }, status: :unprocessable_entity
