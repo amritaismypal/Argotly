@@ -68,7 +68,27 @@ When(/^I click "([^"]*)" for the post "([^"]*)"$/) do |action, post_content|
 end
 
 When(/^I fill in the edit field with "([^"]*)"$/) do |value|
-  find('textarea[name*="content"]', visible: true).set(value)
+  # Wait for the edit form to become visible after clicking edit button
+  edit_form = find('.post-edit-form', visible: :all)
+  
+  # Wait for it to be displayed
+  expect(edit_form).to be_visible
+  
+  within(edit_form) do
+    find('textarea[name*="content"]').set(value)
+  end
+end
+
+When(/^I fill in the edit field with a string of (\d+) characters$/) do |count|
+  # Wait for the edit form to become visible after clicking edit button
+  edit_form = find('.post-edit-form', visible: :all)
+  
+  # Wait for it to be displayed
+  expect(edit_form).to be_visible
+  
+  within(edit_form) do
+    find('textarea[name*="content"]').set('a' * count.to_i)
+  end
 end
 
 When(/^I save the changes$/) do
@@ -76,11 +96,12 @@ When(/^I save the changes$/) do
 end
 
 Then(/^the post should be in "([^"]*)"$/) do |language_name|
-  expect(page).to have_css(".language-chip", text: language_name)
-end
-
-When(/^I confirm the deletion$/) do
-  page.driver.browser.switch_to.alert.accept if page.driver.is_a?(Capybara::Selenium::Driver)
+  # Find the language by name and get its code
+  language = Language.find_by(name: language_name)
+  expect(language).not_to be_nil, "Language '#{language_name}' not found"
+  
+  # Check that the post card has the correct language code in its data attribute
+  expect(page).to have_css("article.post-card[data-language-code='#{language.code}']")
 end
 
 When(/^I try to access the profile page without logging in$/) do
@@ -94,8 +115,8 @@ end
 # Removed - using web_steps.rb version to avoid ambiguity
 
 When(/^I select "([^"]*)" from the language dropdown$/) do |language_name|
-  within('.edit-post-form') do
-    select language_name, from: 'language_id'
+  within('.post-edit-form', visible: true) do
+    select language_name, from: 'post[language_id]'
   end
 end
 
@@ -137,3 +158,82 @@ end
 
 # Removed ambiguous step - use web_steps.rb version
 
+
+# JSON API test steps - Using Rack::Test methods
+When(/^I create a post via JSON API with content "([^"]*)" and language "([^"]*)"$/) do |content, language_name|
+  language = Language.find_by!(name: language_name)
+  
+  # Switch to rack_test driver for API calls
+  Capybara.current_driver = :rack_test
+  
+  # Make the request with .json extension to ensure JSON response
+  page.driver.post "#{posts_path}.json",
+    { post: { content: content, language_id: language.id } }
+  
+  @json_response = JSON.parse(page.body)
+end
+
+When(/^I update the post "([^"]*)" via JSON API with content "([^"]*)"$/) do |original_content, new_content|
+  post = Post.find_by!(content: original_content)
+  
+  # Switch to rack_test driver for API calls
+  Capybara.current_driver = :rack_test
+  
+  # Make the request with .json extension to ensure JSON response  
+  page.driver.put "#{post_path(post)}.json",
+    { post: { content: new_content } }
+  
+  @json_response = JSON.parse(page.body)
+end
+
+When(/^I delete the post "([^"]*)" via JSON API$/) do |content|
+  post = Post.find_by!(content: content)
+  
+  # Switch to rack_test driver for API calls
+  Capybara.current_driver = :rack_test
+  
+  # Make the request with .json extension to ensure JSON response
+  page.driver.delete "#{post_path(post)}.json"
+  
+  @json_response = JSON.parse(page.body)
+end
+
+Then(/^the JSON response should indicate success$/) do
+  expect(@json_response['success']).to be true
+end
+
+Then(/^the JSON response should contain post HTML$/) do
+  expect(@json_response['post_html']).to be_present
+  expect(@json_response['post_html']).to include('post-card')
+end
+
+Then(/^the JSON response should contain the updated content$/) do
+  expect(@json_response['content']).to be_present
+end
+
+Then(/^the JSON response should contain deletion message$/) do
+  expect(@json_response['message']).to include('deleted')
+end
+
+Then(/^the JSON response should indicate failure$/) do
+  expect(@json_response['success']).to be false
+end
+
+Then(/^the JSON response should contain an error message$/) do
+  expect(@json_response['error']).to be_present
+end
+
+When(/^I attempt to update Alice's post directly$/) do
+  alice_post = Post.find_by(content: "My test post")
+  visit edit_post_path(alice_post)
+end
+
+When(/^I attempt to delete Alice's post directly$/) do
+  alice_post = Post.find_by(content: "My test post")
+  page.driver.browser.process_and_follow_redirects(:delete, post_path(alice_post))
+end
+
+Then(/^I should be redirected with an authorization error$/) do
+  expect(current_path).to eq(posts_path)
+  expect(page).to have_content('not authorized')
+end

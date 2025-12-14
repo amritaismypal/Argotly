@@ -22,7 +22,7 @@ class PostsController < ApplicationController
     
     respond_to do |format|
       if @post.save
-        format.html { redirect_to @post, notice: 'Post was successfully created.' }
+        format.html { redirect_to profile_path, notice: 'Post was successfully created.' }
         format.json { 
           render json: { 
             success: true, 
@@ -44,7 +44,7 @@ class PostsController < ApplicationController
   def update
     respond_to do |format|
       if @post.update(post_params)
-        format.html { redirect_to @post, notice: 'Post was successfully updated.' }
+        format.html { redirect_to profile_path, notice: 'Post was successfully updated.' }
         format.json { 
           render json: { 
             success: true, 
@@ -53,7 +53,7 @@ class PostsController < ApplicationController
           }
         }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        format.html { redirect_to profile_path, alert: @post.errors.full_messages.join(', ') }
         format.json { render json: { success: false, error: @post.errors.full_messages.join(', ') }, status: :unprocessable_entity }
       end
     end
@@ -64,7 +64,7 @@ class PostsController < ApplicationController
     @post.destroy
     
     respond_to do |format|
-      format.html { redirect_to posts_url, notice: 'Post was successfully deleted.' }
+      format.html { redirect_to profile_path, notice: 'Post was successfully deleted.' }
       format.json { render json: { success: true, message: 'Post was successfully deleted.' } }
     end
   end
