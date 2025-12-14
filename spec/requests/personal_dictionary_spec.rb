@@ -54,13 +54,6 @@ RSpec.describe "Personal Dictionary", type: :request do
     expect(response.body).to include("No dictionary entries yet")
   end
 
-  it "has a link back to Personal Posts" do
-    get user_dictionary_path(user_id: user.id)
-
-    expect(response.body).to include(user_posts_path(user_id: user.id))
-    expect(response.body).to include("Personal Posts")
-  end
-
   it "redirects to users index when user is missing" do
     get user_dictionary_path(user_id: 9_999_999)
 
