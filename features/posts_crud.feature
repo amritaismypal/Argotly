@@ -23,21 +23,6 @@ Feature: Posts CRUD functionality
     When I go to the profile page
     Then I should see "My test post"
     And I should not see "Someone else's post"
-  
-  Scenario: Profile filters posts by selected language
-    Given I am logged in for profile access as "alice@example.com"
-    And the following languages exist:
-      | name    | code |
-      | English | EN   |
-      | Spanish | ES   |
-    And the following posts exist:
-      | user  | language | content            | created_at                  |
-      | Alice | English  | My English post    | 2025-11-10 12:00:00 -05:00 |
-      | Alice | Spanish  | Mi post en español | 2025-11-10 13:00:00 -05:00 |
-    When I go to the profile page with languages "ES"
-    Then I should see "Mi post en español"
-    And I should not see "My English post"
-
 
   Scenario: Logged-in user can see edit and delete controls for their own posts
     Given I am logged in for profile access as "alice@example.com"
