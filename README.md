@@ -117,9 +117,6 @@ This is not a consistent error, but it just occurs with browser issues, so just 
 bundle exec cucumber features/translate_post.feature:96
 ```
 
-Here is an example of the user scenario that failed but passed on later runs because timeout did not occur: 
-<img width="992" height="201" alt="cucumber error example" src="https://github.com/user-attachments/assets/0414dfbd-5c39-4970-a296-955d18a35dde" />
-
 Current cucumber code coverage is a bit over 86%:
 [Cucumber Code coverage for Hw-bdd-new-feature.pdf](https://github.com/user-attachments/files/24173937/Cucumber.Code.coverage.for.Hw-bdd-new-feature.pdf)
 
