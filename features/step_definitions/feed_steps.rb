@@ -34,24 +34,45 @@ Then(/I should see "([^"]*)" before "([^"]*)"/) do |name1, name2|
 end
 
 
-def click_feed_language_filter(language_text)
-  if page.has_css?('.chip', text: language_text, wait: 0.1)
-    find('.chip', text: language_text).click
-  else
-    if page.has_button?('Filter by Languages', wait: 0.1) ||
-       page.has_link?('Filter by Languages', wait: 0.1)
-      click_on 'Filter by Languages'
-    end
+def open_language_dropdown
+  find('#languageDropdownButton').click
+end
 
-    click_on language_text
+def check_language_checkbox(language_name)
+  # Wait until the dropdown is visible
+  within('#languageDropdownMenu') do
+    label = find('label', text: language_name)
+    checkbox = label.find('input[type=checkbox]')
+    checkbox.set(true) unless checkbox.checked?
   end
 end
 
-When(/I click the "([^"]*)" chip/) do |language|
-  click_feed_language_filter(language)
+When('I open the language dropdown') do
+  open_language_dropdown
 end
 
-When(/I click on "(.*)"/) do |language_name|
-  click_feed_language_filter(language_name)
+When('I check the language {string}') do |language_name|
+  check_language_checkbox(language_name)
 end
 
+Then('the language {string} checkbox should be checked') do |language_name|
+  open_language_dropdown if page.has_css?('#languageDropdownMenu', visible: false)
+
+  checkbox = find('#languageDropdownMenu .language-label-text', text: language_name)
+               .find(:xpath, './preceding-sibling::input[@type="checkbox"]')
+
+  expect(checkbox).to be_checked
+end
+
+When("I search feed posts for {string}") do |query|
+  within("#posts-search-form") do
+    fill_in "query", with: query   
+    click_button "Search"
+  end
+end
+
+When("I press the posts search button") do
+  within("#posts-search-form") do
+    click_button "Search"
+  end
+end

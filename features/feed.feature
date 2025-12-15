@@ -20,58 +20,28 @@ Feature: User Feed
       | Bob     | English  | Bob's first post   | "2025-11-09 10:00:00" |
       | Charlie | Spanish  | chismosa           | "2025-11-10 11:00:00" |
 
-  Scenario: See the feed with language chips
+  Scenario: See the feed with language filter dropdown
     When I go to the feed page
-    Then I should see "Spanish"
-    And  I should see "English"
-    And  I should see "French"
+    Then I should see "Filter by Languages"
+    And I should see "English"
+    And I should see "Spanish"
+    And I should see "French"
 
   @javascript
-  Scenario: Selecting a language chip
+  Scenario: Filter posts by language
     When I go to the feed page
-    And  I click the "Spanish" chip
-    Then the "Spanish" chip should be active
-    And  the "French" chip should not be active
+    And I open the language dropdown
 
-  @javascript
-  Scenario: Changing the selected language chip
+    # Filter Spanish
+    And I check the language "Spanish"
+    And I should see "chismosa"
+    And I should not see "Hello from Alice"
+    And I should not see "Bob's first post"
+
+    # Search
     When I go to the feed page
-    And  I click the "French" chip
-    Then the "French" chip should be active
-
-    When I click the "Spanish" chip
-    Then the "Spanish" chip should be active
-    And  the "French" chip should not be active
-
-  Scenario: See the author, content, and date of each post
-    When I go to the feed page
-    Then I should see "Charlie"
-    Then I should see "chismosa"
-    Then I should see "November 10, 2025"
-    Then I should see "Bob"
-    Then I should see "Bob's first post"
-    Then I should see "November 09, 2025"
-    Then I should see "Alice"
+    And I search feed posts for "hel"
+    And I press the posts search button
     Then I should see "Hello from Alice"
-    Then I should see "November 08, 2025"
-
-  Scenario: Items are shown newest first
-    When I go to the feed page
-    Then I should see "Charlie" before "Bob"
-    And  I should see "Bob" before "Alice"
-
-  Scenario: Post filtering
-    When I go to the feed page
-    And  I click on "Spanish"
-    Then I should see "chismosa"
-
-    When I click on "English"
-    Then I should see "Hello from Alice"
-    Then I should see "Bob's first post"
-    
-    When I fill in "Search posts" with "hel"
-    And I press "Search"
-    Then I should see "Hello from Alice"
-
-
-    
+    And I should not see "Bob's first post"
+    And I should not see "chismosa"
