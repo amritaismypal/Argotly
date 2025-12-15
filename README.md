@@ -14,7 +14,7 @@ Note: Argotly only supports English, Spanish, and French.
 
 You are automatically taken to the home page of the app, which will be the feed (containing posts and news articles) page. Pressing "Argotly" in the top left corner reverts you back to this page no matter where you are.
 
-The login details are explained later down in the ReadMe.
+The "Sign in" button is in the top right corner. Clicking on it will redirect you to the google login page; once you log in, the "Sign in" button will be replaced with your google profile icon. 
 
 You can click the language dropdown to filter content by a certain language (filter dropdown is also available on profile page).
 
@@ -99,6 +99,10 @@ Once the server is running, confirm that OmniAuth successfully detects and uses 
 bundle exec rspec
 ```
 
+Current rspec code coverage is a bit over 96%:
+[Rspec Code coverage for Hw-bdd-new-feature.pdf](https://github.com/user-attachments/files/24173942/Rspec.Code.coverage.for.Hw-bdd-new-feature.pdf)
+
+
 # Run user scenarios
 
 ```
@@ -113,7 +117,14 @@ This is not a consistent error, but it just occurs with browser issues, so just 
 bundle exec cucumber features/translate_post.feature:96
 ```
 
+Here is an example of the user scenario that failed but passed on later runs because timeout did not occur: 
+<img width="992" height="201" alt="cucumber error example" src="https://github.com/user-attachments/assets/0414dfbd-5c39-4970-a296-955d18a35dde" />
+
+Current cucumber code coverage is a bit over 86%:
+[Cucumber Code coverage for Hw-bdd-new-feature.pdf](https://github.com/user-attachments/files/24173937/Cucumber.Code.coverage.for.Hw-bdd-new-feature.pdf)
+
+
 # Heroku deployment link: 
 
 Amrita's deployment of main: 
-[(https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)](https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)
+[https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/](https://stark-everglades-07413-c836f5dbf3c3.herokuapp.com/)
