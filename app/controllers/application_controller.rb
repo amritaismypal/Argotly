@@ -29,25 +29,6 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  # Development-only: Quick sign in as a test user
-  def dev_login
-    if Rails.env.development?
-      # Find or create a test user
-      user = User.find_or_create_by!(email: 'test@example.com') do |u|
-        u.name = 'Marlee'
-      end
-      
-      session[:user_id] = user.id
-      session[:user_name] = user.name
-      session[:user_email] = user.email
-      session[:user_image] = nil
-      
-      redirect_to root_path, notice: "Signed in as Marlee"
-    else
-      head :forbidden
-    end
-  end
-
   # Test-only: Set session without redirect (for cucumber tests)
   def test_set_session
     if Rails.env.test?
