@@ -60,6 +60,11 @@ Then(/^I should see an error message about content$/) do
   expect(page.has_css?('.alert') || page.has_content?(/too long|can't be blank|invalid/i)).to be true
 end
 
+When(/^I go to the profile page with languages "([^"]*)"$/) do |code|
+  visit profile_path(languages: [code])
+end
+
+
 When(/^I click "([^"]*)" for the post "([^"]*)"$/) do |action, post_content|
   post = Post.find_by!(content: post_content)
   within("#post-#{post.id}") do
