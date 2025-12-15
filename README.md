@@ -105,6 +105,8 @@ Current rspec code coverage is a bit over 96%:
 
 # Run user scenarios
 
+Note that, due to the necessities of JS testing and cucumber reopening browser windows, the test can take between 15-20 minutes to run. It can take longer if your laptop/browser runs slow in general.
+
 ```
 bundle exec cucumber
 ```
@@ -117,7 +119,7 @@ This is not a consistent error, but it just occurs with browser issues, so just 
 bundle exec cucumber features/translate_post.feature:96
 ```
 
-Current cucumber code coverage is a bit over 86%:
+Current cucumber code coverage is a bit over 86% when all test cases pass:
 [Cucumber Code coverage for Hw-bdd-new-feature.pdf](https://github.com/user-attachments/files/24173937/Cucumber.Code.coverage.for.Hw-bdd-new-feature.pdf)
 
 
